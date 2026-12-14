@@ -71,11 +71,14 @@
   #lobby .pods h4 { font: 400 40px/1.1 var(--display); margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; color: var(--gold); letter-spacing: .04em; }
   #lobby .pods h4 .bots { display: flex; gap: 8px; }
   #lobby .pods li .tag { font: 400 14px/1 var(--display); letter-spacing: .14em; padding: 4px 8px 2px; border-radius: 999px; background: #2a8fd8; color: #fff; margin-left: 2px; }
-  #lobby .pods ul { margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 26px; }
-  #lobby .pods li { list-style: none; font: 700 32px var(--text); padding: 6px 18px 6px 8px; border-radius: 999px; background: #ffffff12; display: flex; gap: 14px; align-items: center; transition: opacity .3s; transform-origin: 0 50%; animation: nameIn .5s cubic-bezier(.3, 1.5, .5, 1) backwards; white-space: nowrap; overflow: hidden; }
+  #lobby .pods ul { margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 26px; }
+  #lobby .pods li { list-style: none; font: 700 28px var(--text); padding: 3px 18px 3px 6px; border-radius: 999px; background: #ffffff12; display: flex; gap: 14px; align-items: center; transition: opacity .3s; transform-origin: 0 50%; animation: nameIn .5s cubic-bezier(.3, 1.5, .5, 1) backwards; white-space: nowrap; overflow: hidden; }
   @keyframes nameIn { from { opacity: 0; transform: translateX(-40px) scale(.7); } 60% { color: var(--gold); } }
-  #lobby .pods li i { width: 46px; height: 46px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 28px; font-style: normal; box-shadow: 0 0 0 3px #fff3; }
+  #lobby .pods li i { width: 38px; height: 38px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 24px; font-style: normal; box-shadow: 0 0 0 3px #fff3; }
   #lobby .pods li.off { opacity: .45; }
+  #lobby .pods li .lvl { margin-left: auto; flex: none; display: flex; align-items: center; gap: 8px; }
+  #lobby .pods li .lvl b { width: 70px; font: 400 15px/1 var(--display); letter-spacing: .12em; color: var(--gold); text-align: right; }
+  #lobby .pods li .lvl input { width: 100px; accent-color: var(--gold); cursor: pointer; }
   #lobby .pods .none { color: #9ccbb1; font-size: 28px; justify-content: center; padding: 50px 18px 0; background: none; grid-column: 1 / -1; list-style: none; animation: none; }
   #lobby .setup { position: absolute; left: 730px; top: 478px; width: 1130px; height: 540px; padding: 18px 34px 22px; box-sizing: border-box; animation: riseIn .5s cubic-bezier(.2, .9, .3, 1) .16s backwards; display: flex; flex-direction: column; gap: 9px; overflow: hidden; }
   #lobby .setup h4 { font: 400 40px/1.1 var(--display); margin: 0 0 4px; text-align: center; color: var(--gold); letter-spacing: .04em; }
@@ -569,7 +572,7 @@
     $('#btnBot').style.display = s.players.length < s.maxPlayers ? '' : 'none';
     $('#btnUnbot').style.display = s.players.some(function (p) { return p.bot; }) ? '' : 'none';
     F.morph($('#podList'), s.players.length
-      ? s.players.map(function (p, i) { return '<li data-key="p' + p.id + '" class="' + (p.on ? '' : 'off') + '"><i style="background:' + colorOf(i)[0] + '">' + F.pieceHtml(p) + '</i>' + esc(p.name) + (p.bot ? '<span class="tag">BOT</span>' : '') + '</li>'; }).join('')
+      ? s.players.map(function (p, i) { return '<li data-key="p' + p.id + '" class="' + (p.on ? '' : 'off') + '"><i style="background:' + colorOf(i)[0] + '">' + F.pieceHtml(p) + '</i>' + esc(p.name) + (p.bot ? '<span class="tag">BOT</span>' + botSlider(p) : '') + '</li>'; }).join('')
       : '<li class="none">Nobody yet. Scan the code to join.</li>');
     var st = s.settings;
     var h = '<h4>SET UP THE GAME</h4>';
@@ -591,6 +594,11 @@
     else if (a === 'minutes' || a === 'turnSecs' || a === 'auctionSecs') { var m = {}; m[a] = Number(v); conn.send(Object.assign({ t: 'h', a: 'settings' }, m)); }
     else { var m2 = {}; m2[a] = v; conn.send(Object.assign({ t: 'h', a: 'settings' }, m2)); }
   });
+  // Each bot's difficulty: a slider on its row, sent when let go.
+  var BOT_LEVELS = ['ROOKIE', 'EASY', 'NORMAL', 'HARD', 'EXPERT'];
+  function botSlider(p) { var v = p.level || 3; return '<span class="lvl" data-key="lv" title="How good this bot is"><b>' + BOT_LEVELS[v - 1] + '</b><input type="range" min="1" max="5" step="1" value="' + v + '" data-bot="' + p.id + '" aria-label="' + esc(p.name) + ' difficulty"></span>'; }
+  $('#podList').addEventListener('input', function (e) { var i = e.target.closest('input[data-bot]'); if (i) i.previousElementSibling.textContent = BOT_LEVELS[i.value - 1]; });
+  $('#podList').addEventListener('change', function (e) { var i = e.target.closest('input[data-bot]'); if (i && conn) { conn.send({ t: 'h', a: 'botLevel', id: i.getAttribute('data-bot'), level: Number(i.value) }); i.blur(); } });
   $('#btnBot').onclick = function () { if (conn) conn.send({ t: 'h', a: 'addBot' }); };
   $('#btnUnbot').onclick = function () { if (conn) conn.send({ t: 'h', a: 'removeBot' }); };
   $('#setup').addEventListener('change', function (e) {

@@ -388,6 +388,8 @@ async function main() {
   check('the TV adds four bots', await tvC.until(s => s.players.length === 4 && s.players.every(p => p.bot) && new Set(s.players.map(p => p.piece)).size === 4));
   tvC.send({ t: 'h', a: 'removeBot' });
   check('and can take one away', await tvC.until(s => s.players.length === 3));
+  tvC.state.players.forEach((p, i) => tvC.send({ t: 'h', a: 'botLevel', id: p.id, level: [1, 3, 5][i] }));
+  check('each bot keeps its own difficulty (Rookie, Normal, Expert)', await tvC.until(s => s.players.map(p => p.level).join() === '1,3,5'));
   tvC.send({ t: 'h', a: 'settings', mode: 'last', auctionSecs: 10 });
   tvC.send({ t: 'h', a: 'start' });
   check('a bot game starts', await tvC.until(s => s.phase === 'turn', 4000));

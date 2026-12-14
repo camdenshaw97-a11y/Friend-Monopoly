@@ -6,6 +6,16 @@ glance which version a screen is running.
 
 Times are Pacific.
 
+## 1.9 · December 14, 2026
+
+**Bot difficulty, bot by bot**
+- Every bot in the TV's player list now has its own difficulty slider: Rookie, Easy, Normal, Hard or Expert. New bots start at Normal, which plays exactly like bots did before. Slide it and let go; it takes effect straight away.
+- Rookie: passes on about a third of the properties it could buy, builds only now and then with a big cash cushion, bids low in auctions, never offers trades and says yes to trades that are slightly bad for it. Easy: a milder version of that.
+- Hard: buys almost everything, builds sooner with a thinner cushion, bids closer to full price, bids a property up to stop you finishing a set, offers trades more often and wants a better deal before saying yes.
+- Expert: all of that, sharper: keeps the least cash back, bids up to 140% of the price to block a set, and only takes trades that clearly favour it.
+- The player list on the TV is a touch tighter so a full table of eight fits; before, the fourth row was cut off.
+- The setting is kept if the server restarts mid-game.
+
 ## 1.8 · December 11, 2026
 
 **Phones**

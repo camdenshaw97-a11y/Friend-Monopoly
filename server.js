@@ -55,6 +55,20 @@ const PIECES = ['🌮', '👟', '🎮', '🚀', '🌵', '🍩', '🛹', '🦖'];
 const BOT_NAMES = ['PENNY', 'BUCK', 'NICKEL', 'DIME', 'GRAND', 'CENT', 'BILL', 'QUID'];
 const BOT_PIECES = ['🤖', '👾', '🛸', '🦾', '🧠', '📟', '🎰', '🪙'];
 const BOT_MS = 1400;                   // a bot thinks this long before it does anything
+// Bot difficulty, set per bot on the TV: 1 Rookie, 2 Easy, 3 Normal (the old bots), 4 Hard, 5 Expert.
+const BOT_LEVELS = 5, BOT_LEVEL_DEFAULT = 3;
+const botLevel = v => { const n = Math.round(Number(v)); return n >= 1 && n <= BOT_LEVELS ? n : BOT_LEVEL_DEFAULT; };
+// How each level plays. skip: chance of passing on a property it could afford; cushion: cash kept back
+// before building (+ up to cushionVar); keep: cash kept back when buying; bid: auction ceiling as a share
+// of the price (lo + up to var); block: bids up to this share to stop a rival finishing a set; trade:
+// how much better a deal must look before it says yes; propose: chance of offering a trade on its turn.
+const BOT_STYLE = [null,
+  { skip: 0.35, cushion: 700, cushionVar: 500, keep: 250, keepVar: 300, bid: 0.35, bidVar: 0.4, block: 0, trade: 0.8, tradeVar: 0.2, propose: 0, buildP: 0.4 },
+  { skip: 0.15, cushion: 500, cushionVar: 400, keep: 180, keepVar: 300, bid: 0.45, bidVar: 0.5, block: 0, trade: 0.95, tradeVar: 0.2, propose: 0.1, buildP: 0.75 },
+  { skip: 0, cushion: 300, cushionVar: 400, keep: 120, keepVar: 300, bid: 0.55, bidVar: 0.6, block: 0, trade: 1.05, tradeVar: 0.2, propose: 0.25, buildP: 1 },
+  { skip: 0, cushion: 220, cushionVar: 250, keep: 80, keepVar: 160, bid: 0.75, bidVar: 0.45, block: 1.15, trade: 1.15, tradeVar: 0.15, propose: 0.4, buildP: 1 },
+  { skip: 0, cushion: 150, cushionVar: 150, keep: 60, keepVar: 80, bid: 0.9, bidVar: 0.3, block: 1.4, trade: 1.25, tradeVar: 0.1, propose: 0.6, buildP: 1 }];
+const styleOf = (room, id) => { const p = room.players.get(id); return BOT_STYLE[botLevel(p && p.level)]; };
 const AUCTION_CHOICES = [10, 15, 20, 30];
 const COLORS = 8;                      // the eight player colors, by index (the pages hold the swatches)
 const ADD_TIME_CHOICES = [5, 10, 15, 30];
@@ -312,7 +326,7 @@ const spacesOf = room => room.game ? room.game.spaces : Boards.build(themeOf(roo
 function packRoom(room, lean, kind) {
   const data = {
     v: BACKUP_V, at: Date.now(), kind: kind || 'backup', code: room.code, adminToken: room.adminToken,
-    players: [...room.players.values()].map(p => ({ id: p.id, token: p.token, name: p.name, piece: p.piece, color: p.color, photo: lean ? null : p.photo || null, bot: !!p.bot })),
+    players: [...room.players.values()].map(p => ({ id: p.id, token: p.token, name: p.name, piece: p.piece, color: p.color, photo: lean ? null : p.photo || null, bot: !!p.bot, level: p.bot ? botLevel(p.level) : undefined })),
     order: room.order, settings: room.settings, custom: room.custom, chats: lean ? {} : room.chats,
     game: room.game, fxSeq: room.fxSeq
   };
@@ -370,7 +384,7 @@ function hydrateRoom(d, code, opts) {
   };
   const hold = Date.now() + SEAT_HOLD_MS;
   for (const p of d.players) {
-    if (p.bot) room.players.set(p.id, { id: p.id, token: p.token, name: p.name, piece: p.piece, color: p.color, bot: true, connected: true, ws: null, hold: 0, goneAt: 0 });
+    if (p.bot) room.players.set(p.id, { id: p.id, token: p.token, name: p.name, piece: p.piece, color: p.color, bot: true, level: botLevel(p.level), connected: true, ws: null, hold: 0, goneAt: 0 });
     else room.players.set(p.id, { id: p.id, token: opts.freshTokens ? rid() : p.token, name: p.name, piece: p.piece, color: p.color, connected: false, ws: null, hold: opts.freshTokens ? 0 : hold, goneAt: Date.now(), waitingFor: true });
   }
   for (const p of room.players.values()) if (!Number.isInteger(p.color)) p.color = freeColor(room);
@@ -1385,7 +1399,7 @@ function addBot(room) {
   if (room.game || seats(room).length >= MAX_PLAYERS) return;
   const used = new Set([...room.players.values()].map(p => p.name));
   const name = BOT_NAMES.find(n => !used.has(n)) || ('BOT ' + crypto.randomInt(100, 999));
-  const p = { id: rid(6), token: rid(), name, piece: freePiece(room, BOT_PIECES), color: freeColor(room), bot: true, connected: true, ws: null, hold: 0, goneAt: 0 };
+  const p = { id: rid(6), token: rid(), name, piece: freePiece(room, BOT_PIECES), color: freeColor(room), bot: true, level: BOT_LEVEL_DEFAULT, connected: true, ws: null, hold: 0, goneAt: 0 };
   room.players.set(p.id, p);
   room.order.push(p.id);
   fx(room, 'joined', { name: p.name, pid: p.id, bot: true });
@@ -1423,16 +1437,17 @@ function botTick(room) {
   if (!g || g.phase === 'gameOver') return false;
   const a = actor(g);
   if (a && isBot(room, a)) {
-    const p = room.players.get(a), me = P(g, a);
+    const p = room.players.get(a), me = P(g, a), st = styleOf(room, a);
     if (g.phase === 'turn') {
-      // Build first, one house at a time, keeping a cushion in the bank.
-      const cushion = 300 + Math.round(nerve(a, 'cushion') * 400);
+      // Build first, one house at a time, keeping a cushion in the bank. Easier bots are timid builders.
+      const cushion = st.cushion + Math.round(nerve(a, 'cushion') * st.cushionVar);
+      const builds = st.buildP >= 1 || nerve(a, 'build' + g.turnCount) < st.buildP;
       const mine = Object.keys(g.props).map(Number).filter(i => g.props[i].owner === a && g.spaces[i].t === 'prop');
       const target = mine.filter(i => !whyNotBuild(g, a, i) && me.cash - g.spaces[i].house >= cushion).sort((x, y) => g.spaces[y].rent[1] - g.spaces[x].rent[1])[0];
-      if (target != null) { build(room, p, target); return true; }
+      if (target != null && builds) { build(room, p, target); return true; }
       const lift = Object.keys(g.props).map(Number).find(i => g.props[i].owner === a && g.props[i].m && me.cash - liftCost(g.spaces[i]) >= cushion + 200);
       if (lift != null) { unmortgage(room, p, lift); return true; }
-      if (botProposeTrade(room, a)) return true;
+      if (st.propose && botProposeTrade(room, a, st.propose)) return true;
       if (me.jail) {
         if (me.cards.chance || me.cards.chest) useJailCard(room, p);
         else if (me.cash >= JAIL_FINE + 200 && me.jailTurns > 0) payJail(room, p);
@@ -1445,8 +1460,9 @@ function botTick(room) {
     if (g.phase === 'buy' && g.offer) {
       const sp = g.spaces[g.offer.space];
       const completes = sp.t === 'prop' && Boards.members(sp.g).every(k => k === sp.i || (g.props[k] && g.props[k].owner === a));
-      const keep = completes ? 0 : 120 + Math.round(nerve(a, 'keep') * 300);
-      if (me.cash >= sp.price + keep) buy(room, p); else decline(room, p);
+      const keep = completes ? 0 : st.keep + Math.round(nerve(a, 'keep') * st.keepVar);
+      const skip = !completes && st.skip && nerve(a, 'skip' + sp.i + '|' + g.turnCount) < st.skip;
+      if (me.cash >= sp.price + keep && !skip) buy(room, p); else decline(room, p);
       return true;
     }
     if (g.phase === 'debt') { autoLiquidate(room, a); return true; }
@@ -1455,9 +1471,13 @@ function botTick(room) {
     const au = g.auction, sp = g.spaces[au.space];
     for (const id of alive(room, g)) {
       if (!isBot(room, id) || au.passed.includes(id) || au.bidder === id) continue;
-      const p = room.players.get(id), me = P(g, id);
+      const p = room.players.get(id), me = P(g, id), st = styleOf(room, id);
       const completes = sp.t === 'prop' && Boards.members(sp.g).every(k => k === sp.i || (g.props[k] && g.props[k].owner === id));
-      const ceiling = Math.min(me.cash - 80, Math.round(sp.price * (completes ? 1.3 : 0.55 + nerve(id, 'bid' + sp.i) * 0.6)));
+      // Harder bots also bid up a property that would finish a set for someone else.
+      const blocks = st.block && sp.t === 'prop' && alive(room, g).some(o => o !== id && Boards.members(sp.g).every(k => k === sp.i || (g.props[k] && g.props[k].owner === o)));
+      let share = completes ? 1.3 : st.bid + nerve(id, 'bid' + sp.i) * st.bidVar;
+      if (blocks) share = Math.max(share, st.block);
+      const ceiling = Math.min(me.cash - 80, Math.round(sp.price * share));
       const step = au.bid < 100 ? 10 : au.bid < 300 ? 25 : 50;
       const next = Math.max(10, au.bid + step);
       if (next <= ceiling) bid(room, p, next); else passAuction(room, p);
@@ -1475,9 +1495,9 @@ function botTick(room) {
 
 // A bot one property short of a set goes shopping for it now and then: cash, plus a property it
 // has no use for if the cash alone looks thin.
-function botProposeTrade(room, a) {
+function botProposeTrade(room, a, chance) {
   const g = room.game, me = P(g, a);
-  if (g.trades.some(t => t.from === a) || g.tradeSeq + g.turnCount > 0 && crypto.randomInt(4) !== 0) return false;
+  if (g.trades.some(t => t.from === a) || g.tradeSeq + g.turnCount > 0 && crypto.randomInt(1000) >= (chance || 0.25) * 1000) return false;
   const mineProps = Object.keys(g.props).map(Number).filter(i => g.props[i].owner === a);
   const want = [];
   for (const gr of Object.keys(Boards.GROUPS)) {
@@ -1519,8 +1539,8 @@ function botLikesTrade(room, tr) {
     }
     return v;
   };
-  const get = worth(tr.give, true), give = worth(tr.get, false);
-  return get >= give * (1.05 + nerve(me, 'trade') * 0.2) && P(g, me).cash - tr.get.cash >= 50;
+  const get = worth(tr.give, true), give = worth(tr.get, false), st = styleOf(room, me);
+  return get >= give * (st.trade + nerve(me, 'trade') * st.tradeVar) && P(g, me).cash - tr.get.cash >= 50;
 }
 
 /* ----------------------------------------------------- lobby and TV actions */
@@ -1545,6 +1565,7 @@ function adminAction(room, m) {
       return;
     }
     case 'addBot': if (!g) addBot(room); return;
+    case 'botLevel': { const x = room.players.get(m.id); if (x && x.bot) x.level = botLevel(m.level); return; }
     case 'removeBot': {
       if (g) return;
       const bots = seats(room).map(id => room.players.get(id)).filter(x => x.bot);
@@ -1574,7 +1595,7 @@ function adminAction(room, m) {
 
 function publicState(room) {
   const g = room.game;
-  const pl = id => { const p = room.players.get(id); return p ? { id: p.id, name: p.name, on: p.connected, piece: p.piece, color: p.color, photo: p.photoV ? '/photo/' + room.code + '/' + p.id + '?v=' + p.photoV : null, bot: !!p.bot } : null; };
+  const pl = id => { const p = room.players.get(id); return p ? { id: p.id, name: p.name, on: p.connected, piece: p.piece, color: p.color, photo: p.photoV ? '/photo/' + room.code + '/' + p.id + '?v=' + p.photoV : null, bot: !!p.bot, level: p.bot ? botLevel(p.level) : undefined } : null; };
   const theme = themeOf(room);
   const s = {
     code: room.code,
