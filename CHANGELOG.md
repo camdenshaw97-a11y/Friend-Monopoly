@@ -6,6 +6,14 @@ glance which version a screen is running.
 
 Times are Pacific.
 
+## 1.10 · December 17, 2026
+
+**Back to Game Night**
+- Every phone and TV page now has a way back to the Game Night page (friendgamenight.onrender.com) to switch games. It is the same in every game on Game Night.
+- Phone: a small house button at the left of the top bar, by your token while you're in a game, and in the top-left corner on the join screen.
+- TV: a "Game Night" tab at the top. It fades away after a few seconds so it stays off the screen, and comes back when you move the mouse.
+- If the page is in a room it asks first ("Switch games?"), since leaving takes this phone out of the game, or takes the big screen away. On the join screen it goes straight back.
+
 ## 1.9 · December 14, 2026
 
 **Bot difficulty, bot by bot**
