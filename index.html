@@ -296,7 +296,8 @@
       <label for="code"><span>ROOM CODE</span><span class="tvhint">it's on the TV</span></label>
       <input id="code" maxlength="4" placeholder="••••" autocapitalize="characters" autocorrect="off" spellcheck="false">
       <label for="name"><span>YOUR NAME</span><span id="nameLeft">12</span></label>
-      <input id="name" maxlength="12" placeholder="Type your name" autocapitalize="characters" autocorrect="off" spellcheck="false">
+      <input id="name" data-gnp-name maxlength="12" placeholder="Type your name" autocapitalize="characters" autocorrect="off" spellcheck="false">
+      <div class="gnp-slot"></div>
       <button class="j-play" id="playBtn">PLAY</button>
       <p id="joinErr"></p>
       <p id="joinWait"></p>
@@ -414,7 +415,7 @@
     joinBusy(true);
     var nm = nameIn.value.trim();
     if (sess && sess.token && sess.code === codeIn.value && sess.name === nm.toUpperCase()) { triedRejoinByName = false; start({ t: 'rejoin', code: sess.code, token: sess.token }); }
-    else start({ t: 'join', code: codeIn.value, name: nm, piece: F.store.get('mon.piece', ''), color: F.store.get('mon.color', null), photo: F.store.get('mon.photo', null) });
+    else start({ t: 'join', code: codeIn.value, name: nm, piece: F.store.get('mon.piece', ''), color: F.store.get('mon.color', null), photo: F.store.get('mon.photo', null) , gnp: window.GNP ? GNP.token() : '' });
   });
   var busyTimer;
   function joinBusy(on) {

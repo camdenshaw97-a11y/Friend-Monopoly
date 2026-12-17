@@ -18,6 +18,7 @@ const { WebSocketServer } = require('ws');
 const QRCode = require('qrcode');
 const Boards = require('./boards');
 const Cards = require('./cards');
+const Profiles = require('./profiles');
 
 const PORT = process.env.PORT || 3000;
 const PUB = __dirname;
@@ -326,7 +327,7 @@ const spacesOf = room => room.game ? room.game.spaces : Boards.build(themeOf(roo
 function packRoom(room, lean, kind) {
   const data = {
     v: BACKUP_V, at: Date.now(), kind: kind || 'backup', code: room.code, adminToken: room.adminToken,
-    players: [...room.players.values()].map(p => ({ id: p.id, token: p.token, name: p.name, piece: p.piece, color: p.color, photo: lean ? null : p.photo || null, bot: !!p.bot, level: p.bot ? botLevel(p.level) : undefined })),
+    players: [...room.players.values()].map(p => ({ id: p.id, token: p.token, name: p.name, piece: p.piece, color: p.color, photo: lean ? null : p.photo || null, bot: !!p.bot, level: p.bot ? botLevel(p.level) : undefined, gnp: p.gnp || '' })),
     order: room.order, settings: room.settings, custom: room.custom, chats: lean ? {} : room.chats,
     game: room.game, fxSeq: room.fxSeq
   };
@@ -385,7 +386,7 @@ function hydrateRoom(d, code, opts) {
   const hold = Date.now() + SEAT_HOLD_MS;
   for (const p of d.players) {
     if (p.bot) room.players.set(p.id, { id: p.id, token: p.token, name: p.name, piece: p.piece, color: p.color, bot: true, level: botLevel(p.level), connected: true, ws: null, hold: 0, goneAt: 0 });
-    else room.players.set(p.id, { id: p.id, token: opts.freshTokens ? rid() : p.token, name: p.name, piece: p.piece, color: p.color, connected: false, ws: null, hold: opts.freshTokens ? 0 : hold, goneAt: Date.now(), waitingFor: true });
+    else room.players.set(p.id, { id: p.id, token: opts.freshTokens ? rid() : p.token, name: p.name, piece: p.piece, color: p.color, gnp: p.gnp || '', connected: false, ws: null, hold: opts.freshTokens ? 0 : hold, goneAt: Date.now(), waitingFor: true });
   }
   for (const p of room.players.values()) if (!Number.isInteger(p.color)) p.color = freeColor(room);
   for (const x of d.players) { const p = room.players.get(x.id); if (p) setPhoto(p, cleanPhoto(x.photo)); }
@@ -1314,6 +1315,24 @@ function endGame(room, why) {
   g.awards = awards(room);
   log(room, why === 'time' ? "Time's up! " + pname(room, g.winner) + ' wins on net worth.' : pname(room, g.winner) + ' is the last one standing.', 'win');
   fx(room, 'win', { pid: g.winner, why });
+  reportProfiles(room);
+}
+// Save the game to the stats of players who played as their Game Night profile.
+function reportProfiles(room) {
+  const g = room.game;
+  if (!g || g.reported) return;
+  g.reported = true;
+  const rows = g.ranking.filter(r => room.players.has(r.id));
+  const people = rows.filter(r => !room.players.get(r.id).bot);
+  Profiles.report({
+    game: 'monopoly', room: room.code, kind: 'versus', bots: rows.some(r => room.players.get(r.id).bot), humans: people.length,
+    meta: { why: g.why || '' },
+    players: people.map(r => {
+      const p = room.players.get(r.id), st = P(g, r.id).stats || {};
+      return { gnp: p.gnp, won: r.id === g.winner, score: r.net, place: r.place,
+        stats: { net_worth: r.net, rent: st.rent || 0, bought: st.bought || 0, jail: st.jail || 0, bankrupt: P(g, r.id).bankrupt ? 1 : 0 } };
+    })
+  });
 }
 
 function awards(room) {
@@ -1804,6 +1823,7 @@ function onMessage(ws, m) {
       room.order.push(p.id);
       fx(room, 'joined', { name: p.name, pid: p.id });
     }
+    p.gnp = Profiles.token(m.gnp) || p.gnp || '';
     attach(ws, room, p);
     send(ws, { t: 'joined', code: room.code, token: p.token, id: p.id });
     return pushAll(room);
@@ -1813,6 +1833,7 @@ function onMessage(ws, m) {
     const room = rooms.get(clean(m.code, 4).toUpperCase());
     const p = room && [...room.players.values()].find(x => x.token === m.token);
     if (!p) return send(ws, { t: 'error', code: 'noroom', msg: 'That game has ended.', wait: !room && justStarted() });
+    if (Profiles.token(m.gnp)) p.gnp = Profiles.token(m.gnp);
     attach(ws, room, p);
     send(ws, { t: 'joined', code: room.code, token: p.token, id: p.id });
     return pushAll(room);
