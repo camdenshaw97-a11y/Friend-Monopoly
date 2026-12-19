@@ -23,7 +23,7 @@ const Profiles = require('./profiles');
 const PORT = process.env.PORT || 3000;
 const PUB = __dirname;
 // Only the page files are ever handed to a browser.
-const PAGE_FILES = new Set(['index.html', 'tv.html', 'common.js', 'boards.js', 'editor.js', 'style.css', 'anton.woff2']);
+const PAGE_FILES = new Set(['index.html', 'tv.html', 'common.js', 'phones.js', 'boards.js', 'editor.js', 'style.css', 'anton.woff2']);
 // Walkthrough videos get unlisted pages of their own (none yet). See Friend Jeopardy for how.
 const PROMOS = {};
 const MIME = {
@@ -35,7 +35,7 @@ const MIME = {
 // A fingerprint of the pages as they are right now, so a screen left open across an update reloads itself.
 const BUILD = (() => {
   const h = crypto.createHash('sha1');
-  for (const f of ['index.html', 'tv.html', 'common.js', 'boards.js', 'editor.js', 'style.css']) {
+  for (const f of ['index.html', 'tv.html', 'common.js', 'phones.js', 'boards.js', 'editor.js', 'style.css']) {
     try { h.update(fs.readFileSync(path.join(PUB, f))); } catch (e) { /* missing file: nothing to add */ }
   }
   return h.digest('hex').slice(0, 12);
@@ -326,7 +326,7 @@ const spacesOf = room => room.game ? room.game.spaces : Boards.build(themeOf(roo
 
 function packRoom(room, lean, kind) {
   const data = {
-    v: BACKUP_V, at: Date.now(), kind: kind || 'backup', code: room.code, adminToken: room.adminToken,
+    v: BACKUP_V, at: Date.now(), kind: kind || 'backup', code: room.code, adminToken: room.adminToken, phones: !!room.phones,
     players: [...room.players.values()].map(p => ({ id: p.id, token: p.token, name: p.name, piece: p.piece, color: p.color, photo: lean ? null : p.photo || null, bot: !!p.bot, level: p.bot ? botLevel(p.level) : undefined, gnp: p.gnp || '' })),
     order: room.order, settings: room.settings, custom: room.custom, chats: lean ? {} : room.chats,
     game: room.game, fxSeq: room.fxSeq
@@ -383,6 +383,7 @@ function hydrateRoom(d, code, opts) {
     order: d.order || [], settings: Object.assign({}, DEFAULT_SETTINGS, d.settings),
     custom: cleanCustom(d.custom), chats: d.chats && typeof d.chats === 'object' ? d.chats : {}, game: d.game, fx: [], fxSeq: (d.fxSeq || 0) + 50, timer: null, endTimer: null, botTimer: null
   };
+  room.phones = !!d.phones;
   const hold = Date.now() + SEAT_HOLD_MS;
   for (const p of d.players) {
     if (p.bot) room.players.set(p.id, { id: p.id, token: p.token, name: p.name, piece: p.piece, color: p.color, bot: true, level: botLevel(p.level), connected: true, ws: null, hold: 0, goneAt: 0 });
@@ -1617,7 +1618,7 @@ function publicState(room) {
   const pl = id => { const p = room.players.get(id); return p ? { id: p.id, name: p.name, on: p.connected, piece: p.piece, color: p.color, photo: p.photoV ? '/photo/' + room.code + '/' + p.id + '?v=' + p.photoV : null, bot: !!p.bot, level: p.bot ? botLevel(p.level) : undefined } : null; };
   const theme = themeOf(room);
   const s = {
-    code: room.code,
+    code: room.code, phones: !!room.phones,
     phase: g ? g.phase : 'lobby',
     players: seats(room).map(pl).filter(Boolean),
     captain: captainId(room),
@@ -1774,6 +1775,7 @@ function onMessage(ws, m) {
 
   if (m.t === 'create') {
     const room = newRoom();
+    room.phones = !!m.phones;                        // started on a phone, with no TV (phones.js)
     room.custom = cleanCustom(m.custom);
     showOn(ws, room, true);
     send(ws, { t: 'created', code: room.code, token: room.adminToken });

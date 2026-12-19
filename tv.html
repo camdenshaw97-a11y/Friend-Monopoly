@@ -372,6 +372,7 @@
   function stopWaiting() { clearTimeout(waitTimer); waitTimer = null; $('#offline').textContent = 'Reconnecting…'; }
   var S = null, lastSeq = null, hello = null, conn = null, admin = false;
   var urlCode = (new URLSearchParams(location.search).get('code') || '').toUpperCase();
+  var FRAME = new URLSearchParams(location.search).get('frame') || '';   // inside a phone: 'own' or 'view' (phones.js)
   var COLORS = F.COLORS;
   function colorOf(i) { var p = S && S.players ? S.players[i] : null; return COLORS[((p && p.color != null) ? p.color : (i < 0 ? 0 : i)) % COLORS.length]; }
   var LOGO = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="92" rx="10" fill="#f3ead3" stroke="#0b2a1f" stroke-width="5"/><rect x="4" y="4" width="92" height="22" rx="10" fill="#e02b2b"/><rect x="4" y="18" width="92" height="8" fill="#e02b2b"/><rect x="22" y="40" width="56" height="44" rx="6" fill="#1f6b4a"/><path d="M50 36 L30 55 L70 55 Z" fill="#2fbd5e"/><rect x="42" y="60" width="16" height="24" rx="3" fill="#ffcc33"/><circle cx="83" cy="80" r="10" fill="#ffcc33" stroke="#0b2a1f" stroke-width="3"/><text x="83" y="85" font-family="Impact, Arial Narrow, sans-serif" font-size="15" text-anchor="middle" fill="#0b2a1f">$</text></svg>';
@@ -426,7 +427,7 @@
       });
     } else conn.send(hello);
   }
-  $('#btnCreate').onclick = function () { busy(this); begin({ t: 'create', custom: { boards: F.savedBoards() } }); };
+  $('#btnCreate').onclick = function () { busy(this); begin({ t: 'create', phones: FRAME === 'own' || undefined, custom: { boards: F.savedBoards() } }); };
   $('#btnResume').onclick = function () { busy(this); begin({ t: 'watch', code: room.code, token: room.token }); };
 
   // Saved games: the ones saved on purpose, plus the last game if it was still going.
@@ -479,6 +480,24 @@
     }, 1200);
   }
 
+  // Phones only (phones.js): this page can run inside a phone. frame=own is the TV of the phone that started the
+  // room: it starts the room, or picks it back up. frame=view is a view-only copy for the other phones, sound off.
+  if (FRAME) {
+    document.documentElement.classList.add('in-phone');
+    var inPhoneCss = document.createElement('style');
+    inPhoneCss.textContent = '#gn-home{display:none!important}';
+    document.head.appendChild(inPhoneCss);
+    if (FRAME === 'view') {
+      F.sfx.mute(true);
+      if (F.voice && F.voice.set) F.voice.set(false);
+      if (F.music) Object.keys(F.music).forEach(function (k) { if (typeof F.music[k] === 'function') F.music[k] = k === 'isOn' ? function () { return false; } : function () {}; });
+      try { window.speechSynthesis.speak = function () {}; } catch (e) { /* no speech */ }
+      room = { code: urlCode, token: null };
+      expecting = true; $('#btnResume').click();
+    } else if (urlCode && room && room.code === urlCode && room.token) { expecting = true; $('#btnResume').click(); }
+    else $('#btnCreate').click();
+  }
+
   function onMessage(m) {
     if (m.t === 'watching') { admin = !!m.admin; triedRestore = false; downAt = 0; expecting = false; stopWaiting(); $('#offline').classList.remove('on'); }
     else if (m.t === 'backup') { backup = { code: m.code, blob: m.blob, got: Date.now(), info: m.info }; F.store.set('mon.backup', backup); }
@@ -491,6 +510,7 @@
       admin = true;
       room = { code: m.code, token: m.token };
       F.store.set('mon.tv', room);
+      if (FRAME && window.parent !== window) parent.postMessage({ gnBoard: 'created', code: m.code }, location.origin);
       backup = null; F.store.del('mon.backup');
       hello = { t: 'watch', code: room.code, token: room.token };
       if (m.loaded) setTimeout(function () { banner('WELCOME BACK', 3200, null, 'EVERYONE JOIN WITH THE SAME NAME AS BEFORE'); }, 400);
@@ -508,7 +528,8 @@
           return;
         }
         stopWaiting(); $('#offline').classList.remove('on'); expecting = false;
-        F.store.del('mon.tv'); room = null; S = null; hello = null;
+        if (FRAME && window.parent !== window) parent.postMessage({ gnBoard: 'gone', code: room && room.code }, location.origin);
+        if (FRAME !== 'view') F.store.del('mon.tv'); room = null; S = null; hello = null;
         busy(null); hideWinner();
         $('#btnResume').style.display = 'none';
         $('#startMsg').textContent = m.msg;

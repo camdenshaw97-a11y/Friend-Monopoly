@@ -315,6 +315,7 @@
 <div id="offline">Reconnecting…</div>
 
 <script src="/common.js"></script>
+<script src="/phones.js"></script>
 <script src="/boards.js"></script>
 <script>
 (function () {
@@ -479,7 +480,7 @@
       var list = m.s.fx || [], fresh = [];
       if (lastSeq === null) lastSeq = list.length ? list[list.length - 1].seq : 0;
       else { fresh = list.filter(function (e) { return e.seq > lastSeq; }); if (fresh.length) lastSeq = fresh[fresh.length - 1].seq; }
-      S = m.s; me = S.me;
+      S = m.s; me = S.me; window.__S = S;
       render(fresh);
     }
   }
@@ -966,5 +967,6 @@
   document.addEventListener('input', function (e) { if (e.target.hasAttribute && e.target.hasAttribute('data-cash')) readCash(); if (e.target.id === 'emojiIn') ui.piece = e.target.value; });
 })();
 </script>
+<script>GNPhones({ key: 'mon', dock: '.view.on .top, .view.on .bar > :first-child' });</script>
 </body>
 </html>
