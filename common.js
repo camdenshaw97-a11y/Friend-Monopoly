@@ -9,7 +9,7 @@
   F.MARK = '<svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(-6 50 56)"><rect x="13" y="7" width="74" height="98" rx="7" fill="#03120c"/><rect x="18" y="12" width="64" height="88" rx="3" fill="#fffdf6"/><rect x="22" y="16" width="56" height="21" fill="#e8352b" stroke="#03120c" stroke-width="3"/><path d="M50 43 L73 62 V63 H27 V62 Z" fill="#1a8f45" stroke="#03120c" stroke-width="3" stroke-linejoin="round"/><rect x="33" y="63" width="34" height="24" fill="#2fbd5e" stroke="#03120c" stroke-width="3"/><rect x="45" y="71" width="10" height="16" fill="#ffcc33" stroke="#03120c" stroke-width="2.5"/><path d="M31 94 H69" stroke="#03120c" stroke-width="3" stroke-linecap="round"/></g></svg>';
   F.WORDS = '<span class="words">FRIEND<i>MONOPOLY</i></span>';
   // Shown small on the start screens. Goes up with every change; CHANGELOG.md says what each one was.
-  F.VERSION = '1.13';
+  F.VERSION = '1.14';
 
   F.$ = function (sel, root) { return (root || document).querySelector(sel); };
   F.esc = function (s) {
