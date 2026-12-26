@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/style.css">
 <style>
   html, body { margin: 0; min-height: 100%; background: #0b2a1f; color: #fff; font-family: var(--text); -webkit-tap-highlight-color: transparent; }
-  body { background: radial-gradient(ellipse 120% 60% at 50% 0%, #1f6b4a 0%, #134a32 45%, #0b2a1f 100%) fixed; }
+  body { background: radial-gradient(ellipse 120% 60% at 50% 0%, #1b6143 0%, #10442e 45%, #0a2a1e 100%) fixed; }
   * { box-sizing: border-box; }
   button { font-family: inherit; cursor: pointer; }
   .view { display: none; min-height: var(--vh, 100vh); padding: max(12px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
@@ -17,19 +17,19 @@
   @keyframes vIn { from { opacity: 0; transform: translateY(12px); } }
 
   /* ---- join ---- */
-  .j-wrap { padding-top: 6vh; display: flex; flex-direction: column; align-items: center; }
-  .j-logo { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 22px; }
-  .j-logo .mk { width: 100px; height: 100px; filter: drop-shadow(0 8px 16px #000a); }
-  .j-logo b { font: 400 44px/1 var(--display); letter-spacing: .04em; text-shadow: 0 3px 0 #c98a06, 0 5px 0 #6b3d00; -webkit-text-stroke: 1.5px #3a1700; paint-order: stroke fill; text-align: center; }
-  .j-card { width: 100%; background: #0f3d2acc; border-radius: 22px; padding: 18px 18px 14px; box-shadow: 0 0 0 3px #ffcc33, 0 18px 40px #0009; }
-  .j-card label { display: flex; justify-content: space-between; font: 700 13px var(--text); letter-spacing: .08em; color: #cfe6d8; margin: 8px 2px 6px; }
-  .j-card label span:last-child { color: #8fc4a9; font-weight: 600; letter-spacing: 0; }
-  .j-card input { width: 100%; font: 800 26px var(--letter); text-transform: uppercase; letter-spacing: .06em; color: #111; background: #fff; border: 0; border-radius: 12px; padding: 12px 14px; outline: none; box-shadow: inset 0 -3px 0 #0002; }
-  .j-card input#code { letter-spacing: .4em; text-align: center; font-size: 34px; }
-  .j-card input:focus { box-shadow: 0 0 0 3px var(--gold); }
-  .j-play { width: 100%; margin-top: 16px; font: 400 32px var(--display); letter-spacing: .06em; color: #2a1800; background: linear-gradient(#ffe27a, #f2b01e); border: 0; border-radius: 999px; padding: 14px 0 10px; box-shadow: 0 6px 0 #8a5200; opacity: .55; transition: opacity .2s, transform .08s; }
+  .j-wrap { padding-top: 9vh; display: flex; flex-direction: column; align-items: center; }
+  .j-logo { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 26px; }
+  .j-logo .mk { width: 104px; }
+  .j-logo b { font-weight: 400; font-size: 40px; }
+  .j-card { width: 100%; background: var(--panel); border-radius: 16px; padding: 14px 16px 16px; box-shadow: var(--frame); }
+  .j-card label { display: flex; justify-content: space-between; font: 800 12px var(--text); letter-spacing: .1em; color: var(--muted); margin: 10px 2px 6px; }
+  .j-card label span:last-child { font-weight: 600; letter-spacing: 0; }
+  .j-card input { width: 100%; font: 800 22px var(--text); text-transform: uppercase; color: #111; background: var(--deed); border: 3px solid var(--ink0); border-radius: 10px; padding: 13px 14px; outline: none; }
+  .j-card input#code { letter-spacing: .4em; text-align: center; text-indent: .4em; font: 400 32px var(--display); }
+  .j-card input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px #ffcc3340; }
+  .j-play { width: 100%; margin-top: 18px; font: 400 26px var(--display); letter-spacing: .06em; color: #2a1800; background: var(--gold); border: 0; border-radius: 11px; padding: 17px 0 13px; box-shadow: 0 0 0 3px var(--ink0), 0 5px 0 3px var(--ink0); opacity: .55; transition: opacity .2s, transform .08s; }
   .j-play.ready { opacity: 1; }
-  .j-play:active, .j-play[data-fx-press] { transform: translateY(4px); box-shadow: 0 2px 0 #8a5200; }
+  .j-play:active, .j-play[data-fx-press] { transform: translateY(3px); box-shadow: 0 0 0 3px var(--ink0), 0 2px 0 3px var(--ink0); }
   .j-play.busy { animation: breathe 1.1s ease-in-out infinite; }
   @keyframes breathe { 50% { opacity: .55; } }
   #joinErr { color: #ffb4ae; font-weight: 700; min-height: 22px; margin: 12px 0 0; text-align: center; }
@@ -39,19 +39,26 @@
   #deskTv { display: none; width: 100%; text-align: center; margin-bottom: 16px; }
   #deskTv p { color: #cfe6d8; margin: 0 0 10px; }
   #deskTv span { display: block; margin-top: 14px; font: 700 12px var(--text); letter-spacing: .12em; color: #8fc4a9; }
-  .tvbtn { display: inline-block; font: 400 24px var(--display); letter-spacing: .05em; color: #06301f; text-decoration: none; background: linear-gradient(#5ad39a, #2bbd6e); border-radius: 999px; padding: 12px 26px 9px; box-shadow: 0 5px 0 #11603a; }
+  .tvbtn { display: inline-block; font: 800 17px var(--text); color: #06301f; text-decoration: none; background: #47d18a; border-radius: 11px; padding: 14px 24px; box-shadow: 0 0 0 3px var(--ink0), 0 5px 0 3px var(--ink0); }
   @media (hover: hover) and (pointer: fine) { #deskTv { display: block; } .tvhint { display: none; } }
   #join.hascode #deskTv { display: none; }
 
   /* ---- shared bits ---- */
-  .bar { display: flex; justify-content: space-between; align-items: center; font: 700 13px var(--text); letter-spacing: .08em; color: #cfe6d8; padding: 4px 4px 12px; }
-  .bar b { color: #fff; }
-  .card { background: #0f3d2acc; border-radius: 20px; padding: 16px; margin-bottom: 14px; box-shadow: 0 10px 30px #0006, inset 0 1px 0 #ffffff22; }
-  .card.mine { box-shadow: 0 0 0 2px var(--gold), 0 10px 30px #0006; }
-  .card.bad { box-shadow: 0 0 0 2px var(--red), 0 10px 30px #0006; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -2px 0 12px; }
+  .bar-l, .bar-r { display: flex; align-items: center; min-width: 0; }
+  .bar-r { gap: 6px; flex: none; }
+  .bar-l .mark { width: 32px; margin-right: 7px; }
+  .bar-l .words { font-size: 16px; gap: .25em; }
+  @media (max-width: 379px) { .bar-l .words { display: none; } }
+  @media (max-width: 420px) { .bar-l:has(#gnp1Btn.on) .words { display: none; } }
+  .bar .pt-btn, #pt-pause .pt-btn { border-radius: 9px; }
+  .code-tag { font: 400 17px/1 var(--display); letter-spacing: .1em; padding: 9px 8px 6px 10px; border-radius: 9px; color: #fff; background: var(--panel); border: 2px solid var(--edge); }
+  .card { background: var(--panel); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: var(--frame); }
+  .card.mine { box-shadow: var(--frame-hi); }
+  .card.bad { box-shadow: inset 0 0 0 3px var(--red), 0 0 0 3px var(--ink0), 0 5px 0 3px #0006; }
   .card.flat { padding: 6px 16px; }
   .card h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 0 12px; font: 400 22px var(--display); letter-spacing: .06em; color: var(--gold); white-space: nowrap; }
-  .card h3 small { font: 700 11px var(--text); letter-spacing: .06em; color: #9ccbb1; text-align: right; white-space: normal; max-width: 55%; line-height: 1.3; }
+  .card h3 small { font: 700 12px var(--text); letter-spacing: 0; color: var(--muted); text-align: right; white-space: normal; max-width: 58%; line-height: 1.3; }
   .who { display: flex; flex-wrap: wrap; gap: 8px; }
   .who span { display: inline-flex; align-items: center; gap: 7px; font: 700 15px var(--text); padding: 8px 14px; border-radius: 999px; background: #ffffff14; }
   .who span.me { background: var(--gold); color: #2a1800; }
@@ -59,25 +66,25 @@
   .who span i { width: 24px; height: 24px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 14px; }
   .who span .tag { font: 400 11px/1 var(--display); letter-spacing: .14em; padding: 3px 6px 1px; border-radius: 999px; background: #2a8fd8; color: #fff; }
   .who em { color: #9ccbb1; }
-  .btn { display: block; width: 100%; margin-top: 10px; font: 400 26px var(--display); letter-spacing: .05em; color: #06301f; background: linear-gradient(#5ad39a, #2bbd6e); border: 0; border-radius: 999px; padding: 14px 10px 11px; box-shadow: 0 5px 0 #11603a; transition: transform .08s, box-shadow .08s, opacity .2s; }
-  .btn:active:not(:disabled), .btn[data-fx-press]:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #11603a; }
-  .btn.gold { color: #2a1800; background: linear-gradient(#ffe27a, #f2b01e); box-shadow: 0 5px 0 #8a5200; }
-  .btn.red { color: #fff; background: linear-gradient(#ff6a60, #c41410); box-shadow: 0 5px 0 #5a0905; }
-  .btn.blue { color: #fff; background: linear-gradient(#5aa5ff, #2a6fd8); box-shadow: 0 5px 0 #143a80; }
-  .btn.ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px #3d9a6f; }
-  .btn.sm { font-size: 19px; padding: 11px 8px 9px; }
-  .btn.big { font-size: 34px; padding: 18px 10px 13px; }
+  .btn { display: block; width: 100%; margin-top: 12px; font: 800 17px/1.2 var(--text); color: #06301f; background: #47d18a; border: 0; border-radius: 11px; padding: 15px 10px; box-shadow: 0 0 0 3px var(--ink0), 0 5px 0 3px var(--ink0); transition: transform .08s, box-shadow .08s, opacity .2s; }
+  .btn:active:not(:disabled), .btn[data-fx-press]:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 3px var(--ink0), 0 2px 0 3px var(--ink0); }
+  .btn.gold { color: #2a1800; background: var(--gold); }
+  .btn.red { color: #fff; background: #d5231b; }
+  .btn.blue { color: #fff; background: #2f6fe0; }
+  .btn.ghost { background: #0b2a1f66; color: #e3f3ea; box-shadow: inset 0 0 0 2px var(--edge); }
+  .btn.sm { font-size: 15px; padding: 12px 8px; }
+  .btn.big { font: 400 25px/1.1 var(--display); letter-spacing: .06em; text-transform: uppercase; padding: 20px 10px 16px; }
   .btn:disabled { opacity: .4; cursor: default; }
-  .btn.glow { animation: glow 1.6s ease-in-out infinite; }
-  @keyframes glow { 50% { box-shadow: 0 5px 0 #8a5200, 0 0 30px #ffcc33aa; } }
+  .btn.glow { animation: glow 1.8s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 0 3px var(--ink0), 0 5px 0 3px var(--ink0), 0 0 26px #ffcc3388; } }
   .note { color: #cfe6d8; font-size: 14px; line-height: 1.5; margin: 10px 2px 0; text-align: center; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
   .row2 .btn, .row3 .btn { margin-top: 0; }
   .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
   .label { font: 700 12px var(--text); letter-spacing: .1em; color: #9ccbb1; margin: 14px 2px 6px; }
   .pieces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  .pieces button { aspect-ratio: 1; border: 0; border-radius: 16px; font-size: 36px; background: #ffffff14; transition: transform .1s; }
-  .pieces button.on { background: var(--gold); box-shadow: 0 0 0 3px #fff; }
+  .pieces button { aspect-ratio: 1; border: 2px solid var(--edge); border-radius: 12px; font-size: 34px; background: var(--panel2); transition: transform .1s; }
+  .pieces button.on { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 3px var(--ink0); }
   .pieces button:disabled { opacity: .3; cursor: default; }
   .swatches { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
   .swatches button { aspect-ratio: 1; width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 50%; background: linear-gradient(var(--c1), var(--c2)); font-size: 20px; box-shadow: 0 3px 0 #0006; transition: transform .1s; }
@@ -88,20 +95,20 @@
   .photoRow.on { background: #ffcc3322; box-shadow: inset 0 0 0 2px var(--gold); }
   .photoRow .ph { width: 52px; height: 52px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 26px; background: #ffffff1a; overflow: hidden; box-shadow: 0 0 0 3px #fff3; }
   .photoRow .tx { flex: 1; font-size: 14px; color: #cfe6d8; line-height: 1.4; }
-  .photoRow .btn { width: auto; margin: 0; padding: 10px 14px 8px; font-size: 18px; flex: none; }
+  .photoRow .btn { width: auto; margin: 0; padding: 11px 13px; font-size: 14px; flex: none; }
   .top .tk, .plist .tk, .chatList .tk, .who span i, .chatHead .tk { overflow: hidden; }
   .emojiIn { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
   .emojiIn input { width: 74px; flex: none; font-size: 30px; text-align: center; background: #fff; border: 0; border-radius: 14px; padding: 8px 4px; outline: none; }
   .emojiIn input:focus { box-shadow: 0 0 0 3px var(--gold); }
   .emojiIn span { flex: 1; font-size: 14px; color: #cfe6d8; line-height: 1.4; }
-  .emojiIn .btn { width: auto; margin: 0; padding: 10px 16px 8px; font-size: 18px; }
+  .emojiIn .btn { width: auto; margin: 0; padding: 12px 16px; font-size: 14px; }
 
   /* ---- play ---- */
-  .top { display: flex; align-items: center; gap: 12px; padding: 4px 2px 14px; }
+  .top { display: flex; align-items: center; gap: 12px; padding: 0 2px 16px; }
   .top .tk { width: 52px; height: 52px; border-radius: 50%; flex: none; background: linear-gradient(var(--c1), var(--c2)); display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: 0 0 0 3px #fff3; }
   .top .nm { font: 400 26px/1 var(--display); letter-spacing: .05em; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 3px; }
   .top .nm small { display: block; font: 700 12px var(--text); letter-spacing: .06em; color: #9ccbb1; margin-top: 4px; text-transform: none; }
-  .top .money { text-align: right; font: 800 30px/1 var(--letter); font-variant-numeric: tabular-nums; }
+  .top .money { text-align: right; font: 400 34px/1 var(--display); letter-spacing: .02em; color: var(--gold); font-variant-numeric: tabular-nums; }
   .top .money small { display: block; font: 700 11px var(--text); letter-spacing: .08em; color: #cfe6d8; margin-top: 4px; }
   .say { text-align: center; padding: 12px 6px 8px; }
   .say b { display: block; font: 400 34px/1.05 var(--display); letter-spacing: .04em; color: var(--gold); }
@@ -112,7 +119,7 @@
   .clock.hot i { background: #ff6a60; }
   .secs { text-align: center; font: 400 44px/1 var(--display); color: #fff; margin-top: 8px; }
   .secs.hot { color: #ff8a80; animation: breathe 1s ease-in-out infinite; }
-  .card.main { height: 430px; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .card.main { height: 412px; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .card.main > * { flex: none; }
   .card.main > :first-child { margin-top: auto; } .card.main > :last-child { margin-bottom: auto; }
   .card.main .say { padding-top: 4px; }
@@ -120,17 +127,17 @@
   .card.main .say span { margin-top: 6px; }
   .card.main .note { margin-top: 8px; }
   .card.main .ranks { overflow: visible; }
-  .mini { background: #fff; color: #1b1b1b; border-radius: 14px; overflow: hidden; margin: 8px 0 4px; box-shadow: 0 6px 16px #0006; }
-  .mini .hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px 7px; font: 400 20px/1.1 var(--display); letter-spacing: .05em; }
+  .mini { flex: none; background: var(--deed); color: #1b1b1b; border-radius: 6px; overflow: hidden; margin: 10px 3px 6px; padding: 5px; box-shadow: 0 0 0 3px var(--ink0), 0 5px 0 3px #0006; }
+  .mini .hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px 7px; border: 2px solid #111; font: 400 20px/1.1 var(--display); letter-spacing: .05em; }
   .mini .hd small { font: 700 10px var(--text); letter-spacing: .12em; opacity: .85; display: block; }
   .mini .hd button { border: 0; border-radius: 999px; background: #0003; color: inherit; font: 700 12px var(--text); padding: 6px 10px; flex: none; }
   .mini .gr { display: grid; grid-template-columns: 1fr 1fr; }
-  .mini .gr div { padding: 7px 14px; border-top: 1px solid #0001; font: 600 12px var(--text); color: #555; }
+  .mini .gr div { padding: 7px 14px; border-bottom: 1px solid #0002; font: 600 12px var(--text); color: #555; }
   .mini .gr div:nth-child(odd) { border-right: 1px solid #0001; }
   .mini .gr b { display: block; font: 800 16px var(--letter); color: #1b1b1b; }
   .card.main .bids { margin-top: 8px; }
   .card.main .custom { margin-top: 10px; }
-  .card.main .custom .btn { padding: 10px 14px 8px; font-size: 20px; }
+  .card.main .custom .btn { padding: 12px 14px; }
   .card.main .custom input { padding: 10px 12px; font-size: 18px; }
   .card.main .secs { font-size: 34px; margin-top: 0; }
   .roll { display: block; width: min(52vw, 210px); aspect-ratio: 1; margin: 12px auto 8px; border-radius: 50%; border: 0; font: 400 50px var(--display); letter-spacing: .05em; color: #2a1800; background: radial-gradient(circle at 40% 30%, #fff3b0, #ffcc33 45%, #c98a06); box-shadow: 0 12px 0 #6b3d00, 0 0 0 8px #ffffff22, 0 24px 40px #0009; transition: transform .07s, box-shadow .07s; touch-action: manipulation; animation: rollGlow 1.8s ease-in-out infinite; }
@@ -145,19 +152,20 @@
   .die i.on { opacity: 1; }
 
   /* a property card (the deed) */
-  .deed { background: #fff; color: #1b1b1b; border-radius: 16px; overflow: hidden; margin: 8px 0 12px; box-shadow: 0 8px 20px #0006; }
-  .deed .hd { padding: 14px 14px 10px; text-align: center; font: 400 24px/1.1 var(--display); letter-spacing: .06em; }
+  .deed { background: var(--deed); color: #1b1b1b; border-radius: 8px; overflow: hidden; margin: 6px 3px 16px; padding: 7px; box-shadow: 0 0 0 3px var(--ink0), 0 5px 0 3px #0006; }
+  .deed .hd { padding: 15px 14px 10px; border: 2.5px solid #111; text-align: center; font: 400 25px/1.1 var(--display); letter-spacing: .06em; }
   .deed .hd small { display: block; font: 700 11px var(--text); letter-spacing: .14em; opacity: .85; margin-bottom: 4px; }
   .deed table { width: 100%; border-collapse: collapse; font: 600 14px var(--text); }
-  .deed td { padding: 7px 14px; border-top: 1px solid #0001; }
+  .deed td { padding: 7px 10px; border-top: 1px solid #0002; }
+  .deed tr:first-child td { border-top: 0; }
   .deed td:last-child { text-align: right; font-family: var(--letter); font-weight: 800; }
   .deed tr.now td { background: #ffcc3355; }
   .deed .ft { padding: 9px 14px 11px; font: 600 12px/1.5 var(--text); color: #555; text-align: center; border-top: 1px solid #0001; }
 
   /* tabs */
   .tabs { display: flex; gap: 6px; margin: 2px 0 12px; }
-  .tabs button { flex: 1; border: 0; border-radius: 12px; padding: 11px 2px; font: 700 13.5px var(--text); color: #fff; background: #ffffff1a; position: relative; }
-  .tabs button.on { background: var(--gold); color: #2a1800; }
+  .tabs button { flex: 1; min-width: 0; border: 2px solid var(--edge); border-radius: 10px; padding: 11px 1px; font: 800 13.5px var(--text); color: #fff; background: var(--panel); position: relative; }
+  .tabs button.on { background: var(--gold); border-color: var(--gold); color: #2a1800; box-shadow: 0 0 0 3px var(--ink0); }
   .tabs button .n { position: absolute; top: -7px; right: -4px; background: var(--red); color: #fff; font: 800 11px var(--text); min-width: 20px; height: 20px; border-radius: 999px; display: flex; align-items: center; justify-content: center; padding: 0 5px; box-shadow: 0 0 0 2px #0f3d2a; }
   /* a property row: one line */
   .prop { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #ffffff14; min-height: 56px; }
@@ -179,24 +187,23 @@
   .houses i { width: 11px; height: 10px; border-radius: 0 0 2px 2px; background: #2fbd5e; position: relative; margin-top: 5px; }
   .houses i::before { content: ""; position: absolute; left: -1px; right: -1px; top: -5px; height: 5px; background: #1a8f45; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
   .houses i.h { width: 26px; background: var(--red); } .houses i.h::before { background: #9b120b; }
-  .leaveLink { display: block; text-align: center; margin: 22px 0 8px; color: #9ccbb1; font-size: 14px; }
   .setrows { background: #ffffff0f; border-radius: 14px; padding: 4px 14px; margin: 0 0 10px; }
   .setrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid #ffffff14; font-size: 15px; }
   .setrow:last-child { border-bottom: 0; }
   .setrow b { font-weight: 700; }
   .setrow small { color: #9ccbb1; font-weight: 600; font-size: 12px; }
   .setrow.next b::after { content: "NEXT"; font: 400 10px/1 var(--display); letter-spacing: .14em; color: #2a1800; background: var(--gold); border-radius: 999px; padding: 3px 6px 1px; margin-left: 8px; vertical-align: 2px; }
-  .acts { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 8px; }
-  .acts .btn { margin-top: 0; display: flex; justify-content: space-between; align-items: center; padding-left: 22px; padding-right: 22px; font-size: 23px; }
-  .acts .btn b { font: 800 18px var(--letter); white-space: nowrap; }
+  .acts { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 4px 3px 0; }
+  .acts .btn { margin-top: 0; display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; font-size: 17px; }
+  .acts .btn b { font: 400 21px var(--display); letter-spacing: .03em; white-space: nowrap; }
   .acts .btn span { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .acts .btn span small { display: block; font: 700 12px var(--text); letter-spacing: .04em; opacity: .75; margin-top: 2px; text-transform: none; }
   .acts .why { grid-column: 1 / -1; color: #ffb4ae; font-size: 13px; text-align: center; line-height: 1.4; min-height: 18px; }
   .bids { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
-  .bids .btn { margin-top: 0; font-size: 21px; }
+  .bids .btn { margin-top: 0; font-size: 16px; }
   .custom { display: flex; gap: 8px; margin-top: 10px; }
   .custom input { flex: 1; min-width: 0; font: 800 20px var(--letter); color: #111; background: #fff; border: 0; border-radius: 12px; padding: 12px 12px; outline: none; }
-  .custom .btn { width: auto; margin: 0; padding: 10px 18px 8px; }
+  .custom .btn { width: auto; margin: 0; padding: 12px 18px; }
   .cashRow { display: flex; align-items: center; gap: 8px; margin: 8px 0 2px; }
   .cashRow .inw { flex: 1; display: flex; align-items: center; background: #fff; border-radius: 12px; padding: 0 12px; }
   .cashRow .inw span { font: 800 18px var(--letter); color: #666; }
@@ -231,12 +238,50 @@
   .ranks div { display: flex; justify-content: space-between; padding: 9px 2px; border-bottom: 1px solid #ffffff14; font-weight: 700; }
   .ranks div b { font-family: var(--letter); }
   .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-  .stats div { background: #ffffff10; border-radius: 12px; padding: 10px 6px; text-align: center; font: 700 11px var(--text); letter-spacing: .06em; color: #cfe6d8; }
+  .stats div { background: var(--panel2); border-radius: 10px; padding: 11px 6px 9px; text-align: center; font: 700 11px var(--text); letter-spacing: .04em; color: var(--muted); }
   .stats div b { display: block; font: 400 24px var(--display); color: #fff; letter-spacing: .02em; margin-bottom: 2px; }
   .award { display: inline-block; font: 700 12px var(--text); letter-spacing: .06em; background: var(--gold); color: #2a1800; border-radius: 999px; padding: 5px 11px; margin: 0 4px 4px 0; }
   .setupTxt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .setupTxt h4 { margin: 0 0 4px; font: 700 12px var(--text); letter-spacing: .1em; color: #9ccbb1; }
   .setupTxt ul { margin: 0; padding: 0 0 0 14px; font-size: 14px; line-height: 1.5; }
+
+  /* ---- setting up the game ---- */
+  .seats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; padding: 2px 3px 3px; }
+  .seat { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 18px 9px 9px; border-radius: 5px; color: #111; background: linear-gradient(var(--c) 0 9px, #111 9px 11px, var(--deed) 11px); box-shadow: 0 0 0 3px var(--ink0), 0 4px 0 3px #0006; }
+  .seat.off { opacity: .5; }
+  .seat i { flex: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; background: #0001; font-style: normal; font-size: 23px; }
+  .seat b { min-width: 0; font: 400 19px/1.1 var(--display); letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seat small { display: block; font: 700 11px/1.2 var(--text); letter-spacing: 0; color: #5b5b52; }
+  .pieceBtn { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; border: 0; color: #fff; font-family: var(--text); }
+  .pieceBtn i { flex: none; display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; overflow: hidden; font-style: normal; font-size: 30px; background: linear-gradient(var(--c1), var(--c2)); box-shadow: 0 0 0 3px #fff5; }
+  .pieceBtn span { flex: 1; font-size: 14px; color: var(--muted); }
+  .pieceBtn span b { display: block; font: 400 22px/1.2 var(--display); letter-spacing: .04em; color: #fff; }
+  .pieceBtn em { font: 800 14px var(--text); color: var(--gold); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 12px; text-align: left; border-radius: 10px; border: 2px solid var(--edge); background: var(--panel2); color: #fff; font-family: var(--text); transition: transform .08s; }
+  button.tile:active { transform: translateY(2px); }
+  .tile small { font: 800 11px/1.3 var(--text); letter-spacing: .1em; color: var(--muted); }
+  .tile b { font: 800 17px/1.2 var(--text); color: var(--gold); overflow-wrap: anywhere; }
+  .tile.w { grid-column: 1 / -1; }
+  .share { display: flex; align-items: center; gap: 14px; }
+  .share img { flex: none; width: 112px; height: 112px; padding: 6px; box-sizing: border-box; background: #fff; border-radius: 8px; box-shadow: 0 0 0 3px var(--ink0); }
+  .share .code { font: 400 34px/1 var(--display); letter-spacing: .12em; color: var(--gold); }
+  .share p { margin: 6px 0 0; font-size: 14px; line-height: 1.35; color: var(--muted); }
+  .share > div { flex: 1; min-width: 0; }
+  .sbot { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--edge); }
+  .sbot b { flex: 1; min-width: 0; }
+  .sbot small { display: block; font-weight: 600; color: var(--muted); }
+  .sbot input { width: 100px; accent-color: var(--gold); }
+  .minsForm { display: flex; gap: 8px; margin: 12px 0 4px; }
+  .minsForm input { flex: 1; margin: 0; }
+
+  /* ---- the recap ---- */
+  .worth { display: block; width: 100%; height: auto; touch-action: pan-y; }
+  .readout { min-height: 3em; margin: 6px 0 10px; font: 600 14px/1.5 var(--text); color: #fff; }
+  .moms div { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--edge); font: 600 15px/1.4 var(--text); }
+  .moms div:last-child { border-bottom: 0; }
+  .moms b { flex: none; width: 58px; font: 800 12px/1.75 var(--text); color: var(--muted); }
+  .moms .monopoly { color: var(--gold); } .moms .bankrupt { color: #ff9d98; }
 
   /* chat */
   .chatList div.row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #ffffff14; cursor: pointer; }
@@ -254,7 +299,7 @@
   .msg small { display: block; font-size: 10px; opacity: .6; margin-top: 2px; }
   .chatIn { display: flex; gap: 8px; margin-top: 10px; }
   .chatIn input { flex: 1; min-width: 0; font: 600 16px var(--text); color: #111; background: #fff; border: 0; border-radius: 999px; padding: 12px 16px; outline: none; }
-  .chatIn .btn { width: auto; margin: 0; padding: 10px 18px 8px; font-size: 20px; }
+  .chatIn .btn { width: auto; margin: 0; padding: 12px 18px; font-size: 15px; }
   .empty { text-align: center; color: #9ccbb1; font-size: 14px; padding: 16px 6px; line-height: 1.5; }
 
   #pop { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 50; pointer-events: none; }
@@ -265,11 +310,11 @@
   @keyframes popOut { to { transform: scale(.8); opacity: 0; } }
   #pop b { display: block; font: 400 46px/1 var(--display); letter-spacing: .03em; }
   #pop span { display: block; font: 700 16px var(--text); margin-top: 8px; }
-  #pop.good > div { color: #06301f; background: linear-gradient(#7dffb8, #2bbd6e); box-shadow: 0 0 0 5px #fff, 0 20px 50px #000c; }
-  #pop.bad > div { color: #fff; background: linear-gradient(#333, #000); box-shadow: 0 0 0 5px var(--red), 0 20px 50px #000c; }
-  #pop.turn > div { color: #2a1800; background: linear-gradient(#ffe27a, #f2b01e); box-shadow: 0 0 0 5px #fff, 0 20px 50px #000c; }
+  #pop.good > div { color: #06301f; background: #47d18a; box-shadow: 0 0 0 4px var(--ink0), 0 0 0 8px #fff, 0 20px 50px #000c; }
+  #pop.bad > div { color: #fff; background: #111; box-shadow: 0 0 0 4px var(--ink0), 0 0 0 8px var(--red), 0 20px 50px #000c; }
+  #pop.turn > div { color: #2a1800; background: var(--gold); box-shadow: 0 0 0 4px var(--ink0), 0 0 0 8px #fff, 0 20px 50px #000c; }
   #pop.mono > div { color: var(--mi, #fff); background: var(--mc, #fff); box-shadow: 0 0 0 5px #fff, 0 20px 50px #000c, 0 0 60px var(--mc, #fff); }
-  #toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: #0b2a1f; color: #fff; font-weight: 700; font-size: 15px; padding: 11px 18px; border-radius: 999px; box-shadow: 0 0 0 2px var(--gold), 0 10px 30px #000a; z-index: 60; display: none; max-width: 92vw; text-align: center; }
+  #toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; background: var(--deed); color: #111; font-weight: 700; font-size: 15px; padding: 12px 18px; border-radius: 11px; box-shadow: 0 0 0 3px var(--ink0), 0 10px 30px #000a; z-index: 1300; display: none; max-width: 92vw; box-sizing: border-box; text-align: center; }
   #toast.on { display: block; animation: popIn .25s ease-out; }
   #toast.out { animation: popOut .2s ease-in forwards; }
   #offline { position: fixed; left: 50%; top: max(8px, env(safe-area-inset-top)); transform: translateX(-50%); background: #7a1512; color: #fff; font-weight: 700; font-size: 14px; padding: 7px 16px; border-radius: 999px; z-index: 70; display: none; white-space: nowrap; }
@@ -277,7 +322,7 @@
   /* the property sheet slides up from the bottom */
   .sheetBack { position: fixed; inset: 0; z-index: 80; background: #04150ecc; display: flex; align-items: flex-end; justify-content: center; animation: dlgIn .2s ease-out; }
   .sheetBack.out { animation: dlgOut .18s ease-in forwards; pointer-events: none; }
-  .sheet { width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; background: linear-gradient(#17553b, #0f3d2a); border-radius: 24px 24px 0 0; padding: 14px 16px max(20px, env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px #000a; animation: sheetUp .3s cubic-bezier(.2, 1, .4, 1); }
+  .sheet { width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; box-sizing: border-box; background: var(--panel); border-radius: 18px 18px 0 0; padding: 14px 14px max(20px, env(safe-area-inset-bottom)); box-shadow: inset 0 2px 0 var(--edge), 0 0 0 3px var(--ink0); animation: sheetUp .3s cubic-bezier(.2, 1, .4, 1); }
   @keyframes sheetUp { from { transform: translateY(60px); opacity: 0; } }
   .sheet .grip { width: 44px; height: 5px; border-radius: 3px; background: #ffffff33; margin: 0 auto 10px; }
 </style>
@@ -286,7 +331,7 @@
 
 <section class="view on" id="join">
   <div class="j-wrap">
-    <div class="j-logo"><div class="mk" data-logo></div><b data-title></b></div>
+    <div class="j-logo"><div class="mk mark" data-logo></div><b data-words></b></div>
     <div id="deskTv">
       <p>Looks like you're on a computer. Is this the one plugged into the TV?</p>
       <a class="tvbtn" href="/tv">Open the game board</a>
@@ -316,6 +361,7 @@
 
 <script src="/common.js"></script>
 <script src="/phones.js"></script>
+<script src="/party.js"></script>
 <script src="/boards.js"></script>
 <script>
 (function () {
@@ -327,7 +373,7 @@
   var waiting = false, waited = false, waitTimer = null, online = false, LIVE_MS = 15 * 60 * 1000;
   var ui = { tab: 'props', trade: null, sheet: null, chatWith: null, piece: '' };   // what this phone has open
   var COLORS = F.COLORS;
-  var LOGO = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="92" rx="10" fill="#f3ead3" stroke="#0b2a1f" stroke-width="5"/><rect x="4" y="4" width="92" height="22" rx="10" fill="#e02b2b"/><rect x="4" y="18" width="92" height="8" fill="#e02b2b"/><rect x="22" y="40" width="56" height="44" rx="6" fill="#1f6b4a"/><path d="M50 36 L30 55 L70 55 Z" fill="#2fbd5e"/><rect x="42" y="60" width="16" height="24" rx="3" fill="#ffcc33"/><circle cx="83" cy="80" r="10" fill="#ffcc33" stroke="#0b2a1f" stroke-width="3"/><text x="83" y="85" font-family="Impact, Arial Narrow, sans-serif" font-size="15" text-anchor="middle" fill="#0b2a1f">$</text></svg>';
+
 
   function waitForGame() {
     waiting = true; waited = true;
@@ -344,8 +390,8 @@
     bar.classList.remove('on'); bar.textContent = 'Reconnecting…';
   }
 
-  document.querySelectorAll('[data-title]').forEach(function (n) { n.textContent = F.TITLE; });
-  document.querySelectorAll('[data-logo]').forEach(function (n) { n.innerHTML = LOGO; });
+  document.querySelectorAll('[data-words]').forEach(function (n) { n.innerHTML = F.WORDS; });
+  document.querySelectorAll('[data-logo]').forEach(function (n) { n.innerHTML = F.MARK; });
   document.title = F.TITLE;
   $('#ver').textContent = 'VERSION ' + F.VERSION;
   F.pressFx();
@@ -390,6 +436,55 @@
   }
   if (window.visualViewport) visualViewport.addEventListener('resize', fitViewport);
   addEventListener('resize', fitViewport); fitViewport();
+
+  /* ------------------------------------------ the menu, How to play, pause and admin (party.js) */
+  function boss() { return !!(me && (me.isCaptain || (S.adm && S.adm.on))); }
+  var P = Party({
+    state: function () { return S; }, send: send, toast: toast, version: F.VERSION,
+    id: function () { return me && me.id; }, name: function () { return me ? me.name : ''; },
+    inGame: function () { return !!S.game && S.phase !== 'gameOver' && me.playing && !me.bankrupt; },
+    paused: function () { return S.paused; }, canPause: boss,
+    get leaveText() {
+      var d = me.debt;
+      if (d && d.to && d.to !== 'bank' && d.to !== 'each') return 'You’re out for good, and since you owe ' + pname(d.to) + ', everything you have goes to them.';
+      return 'You’re out for good. Your cash goes back to the bank and your properties go up for auction. Everyone else keeps playing.';
+    },
+    sound: { muted: sfx.isMuted, toggle: function () { sfx.mute(!sfx.isMuted()); return sfx.isMuted(); } },
+    items: function () {
+      var g = S.game;
+      return [
+        g && S.phase !== 'gameOver' && boss() && { label: 'Pause the game', run: function () { send({ t: 'pause', on: true }); } },
+        g && (g.moments.length || g.worth) && { label: 'Big moments', run: recap }
+      ];
+    },
+    help: function () {
+      return '<h4>The idea</h4><p>Buy streets, collect rent, and be the richest when the clock runs out, or the last one who isn’t bankrupt. The game is the banker: it moves your piece and handles all the money.</p>' +
+        '<h4>Your turn</h4><ol><li>Tap <b>ROLL</b>. Doubles roll again; three in a row is jail.</li><li>Land on something nobody owns and you can buy it, or send it to auction where everyone can bid.</li><li>Land on someone else’s and you pay them rent.</li><li>Pass GO and collect $200.</li></ol>' +
+        '<h4>Sets and houses</h4><p>Own every street of a color and the rent doubles. Then you can build: tap a street under <b>Mine</b>. Houses go up evenly, and the fifth is a hotel.</p>' +
+        '<h4>Trading</h4><p>Make an offer any time in <b>Trade</b>: streets, cash, jail cards. Use <b>Chat</b> to haggle in private.</p>' +
+        '<h4>Jail</h4><p>Roll doubles, pay $50 or use a card. After three tries you pay and move. You still collect rent in there.</p>' +
+        '<h4>Short on cash</h4><p>Sell houses for half, or mortgage a street for half its price. Lifting a mortgage costs 10% extra. If you still can’t pay, you’re bankrupt.</p>';
+    }
+  });
+  var MARKS = [F.MARK, F.MARK];
+  function bar(k) {
+    return '<div class="bar" data-key="bar"><div class="bar-l"><span class="mark">' + MARKS[k] + '</span>' + F.WORDS + '</div><div class="bar-r"><span class="code-tag">' + esc(S.code) + '</span>' + P.buttons() + '</div></div>';
+  }
+  // What everyone was worth (once the game is over) and the moments worth retelling.
+  function recap() {
+    var g = G(), chart = S.phase === 'gameOver' ? F.worthChart(S, 360, 240, 1) : '';
+    var h = (chart ? '<div class="pt-lab">Net worth, turn by turn</div>' + chart + '<div class="readout">Slide a finger across to see any turn.</div>' : '') +
+      '<div class="pt-lab">Big moments</div><div class="moms">' + (g.moments.length ? g.moments.map(function (m) { return '<div class="' + esc(m.kind) + '"><b>Turn ' + m.t + '</b><span>' + esc(m.text) + '</span></div>'; }).join('') : '<p>Nothing dramatic yet. Give it time.</p>') + '</div>';
+    var wrap = P.sheet(h, chart ? 'How it went' : 'Big moments'), svg = wrap.querySelector('.worth'); if (!svg) return;
+    function at(e) {
+      var b = svg.getBoundingClientRect(), L = +svg.getAttribute('data-l'), R = +svg.getAttribute('data-r'), pts = g.worth, t0 = pts[0].t, t1 = pts[pts.length - 1].t;
+      var t = t0 + (t1 - t0) * Math.max(0, Math.min(1, ((e.clientX - b.left) * 360 / b.width - L) / (R - L)));
+      var q = pts.reduce(function (a, p) { return Math.abs(p.t - t) < Math.abs(a.t - t) ? p : a; }), x = L + (R - L) * (q.t - t0) / Math.max(1, t1 - t0);
+      svg.querySelector('.at').setAttribute('d', 'M' + x + ' 12 V216');
+      wrap.querySelector('.readout').innerHTML = '<b>Turn ' + q.t + '</b><br>' + g.order.filter(player).sort(function (a, c) { return q.by[c] - q.by[a]; }).map(function (id) { return esc(pname(id)) + ' ' + money(q.by[id]); }).join(' · ');
+    }
+    svg.addEventListener('pointerdown', at); svg.addEventListener('pointermove', at);
+  }
 
   /* ------------------------------------------------------------- join */
   var codeIn = $('#code'), nameIn = $('#name');
@@ -438,7 +533,7 @@
     } else if (!conn.send(h)) { joinBusy(false); $('#joinErr').textContent = 'Connecting… tap PLAY again in a moment.'; }
   }
   function backToJoin(msg) {
-    stopWaiting();
+    stopWaiting(); P.gone(); setWrap = null;
     S = null; me = null; hello = null; sess = null; ui = { tab: 'props', trade: null, sheet: null, chatWith: null, piece: '' };
     F.store.del('mon.me');
     closeSheet(true); hidePop(); joinBusy(false);
@@ -448,6 +543,7 @@
   }
 
   function onMessage(m) {
+    if (P.message(m)) return;
     if (m.t === 'joined') {
       joinBusy(false); stopWaiting(); waited = false;
       sess = { code: m.code, token: m.token, name: (sess && sess.name) || nameIn.value.trim().toUpperCase(), at: Date.now() };
@@ -495,10 +591,12 @@
     if (has.restored) toast('We’re back. Right where we left off.');
     if (has.loaded) toast('Picked up where you left off. Welcome back.');
     chatPings();
-    if (S.phase === 'lobby') { closeSheet(true); hidePop(); renderLobby(); show('lobby'); lastPhase = 'lobby'; return; }
+    if (S.phase === 'lobby') { closeSheet(true); hidePop(); renderLobby(); show('lobby'); paintSet(); P.refresh(); lastPhase = 'lobby'; return; }
+    if (setWrap) { P.close(setWrap); setWrap = null; }
     show('play');
     renderPlay(has);
     if (ui.sheet) renderSheet();
+    P.refresh();
     lastPhase = S.phase;
   }
 
@@ -526,21 +624,71 @@
 
   /* ------------------------------------------------------------ lobby */
   function renderLobby() {
-    var h = '<div class="bar"><span>ROOM <b>' + esc(S.code) + '</b></span><span>' + esc(me.name) + (me.isCaptain ? ' · CAPTAIN' : '') + '</span></div>';
-    h += '<div class="card mine" data-key="piece"><h3><span>YOUR PIECE</span><small>' + (me.photo ? 'YOUR PHOTO' : esc(me.piece)) + ' · TAP TO CHANGE</small></h3><div class="pieces">' +
-      S.pieces.map(function (pc) { var taken = S.players.filter(function (p) { return p.piece === pc && p.id !== me.id; })[0]; return '<button data-a="piece" data-p="' + esc(pc) + '" class="' + (me.piece === pc && !me.photo ? 'on' : '') + '"' + (taken ? ' disabled title="' + esc(taken.name) + '"' : '') + '>' + pc + '</button>'; }).join('') + '</div>';
-    h += '<div class="emojiIn"><input id="emojiIn" data-key="emojiIn" maxlength="8" placeholder="🙂" inputmode="text" value="' + esc(ui.piece) + '"><span>Or any emoji from your keyboard.</span><button class="btn gold" data-a="pieceCustom">Use it</button></div>';
-    h += '<div class="photoRow' + (me.photo ? ' on' : '') + '"><span class="ph">' + (me.photo ? '<img class="pc" src="' + esc(me.photo) + '" alt="">' : '📷') + '</span><span class="tx">' + (me.photo ? 'Your photo is your piece.' : 'Or use a photo: take one, or pick one from your camera roll.') + '</span><button class="btn gold" data-a="photoPick">' + (me.photo ? 'Change' : 'Use a photo') + '</button>' + (me.photo ? '<button class="btn ghost" data-a="photoClear">✕</button>' : '') + '</div>';
-    h += '<div class="label">YOUR COLOR</div><div class="swatches">' + COLORS.map(function (c, n) { var taken = S.players.filter(function (p) { return p.color === n && p.id !== me.id; })[0]; return '<button data-a="color" data-n="' + n + '" class="' + (me.color === n ? 'on' : '') + '" style="--c1:' + c[0] + ';--c2:' + c[1] + '"' + (taken ? ' disabled title="' + esc(taken.name) + '"' : '') + '>' + (me.color === n ? F.pieceHtml(me) : (taken ? F.pieceHtml(taken) : '')) + '</button>'; }).join('') + '</div></div>';
-    h += '<div class="card" data-key="players"><h3><span>PLAYERS</span><small>' + S.players.length + ' OF ' + S.maxPlayers + '</small></h3><div class="who">' +
-      (S.players.length ? S.players.map(function (p) { return '<span class="' + (p.id === me.id ? 'me' : '') + (p.on ? '' : ' off') + '"><i style="background:' + colorOf(p.id)[0] + '">' + F.pieceHtml(p) + '</i>' + esc(p.name) + (p.bot ? '<span class="tag">BOT</span>' : '') + '</span>'; }).join('') : '<em>Nobody yet</em>') + '</div>';
-    h += '<p class="note">The TV picks the board, the cards and how the game ends. ' + (me.isCaptain ? 'You can start it from here or from the TV.' : 'The TV, or ' + esc(pname(S.captain)) + ', starts it.') + '</p>';
-    if (me.isCaptain) h += '<button class="btn gold big' + (S.players.length >= S.minPlayers ? ' glow' : '') + '" data-a="start"' + (S.players.length >= S.minPlayers ? '' : ' disabled') + '>Start the game</button>';
-    h += '</div>';
-    var st = S.settings, th = S.themes.filter(function (t) { return t.id === st.theme; })[0], dk = S.decks.filter(function (d) { return d.id === st.deck; })[0];
-    h += '<div class="card" data-key="setup"><h3><span>THIS GAME</span></h3><div class="setupTxt"><div><h4>BOARD</h4><ul><li>' + esc(th ? th.name : '') + '</li><li>' + esc(dk ? dk.name : '') + ' cards</li></ul></div><div><h4>ENDS</h4><ul><li>' + (st.mode === 'timer' ? 'after ' + st.minutes + ' minutes, richest wins' : 'last player standing') + '</li>' + (st.turnSecs ? '<li>' + st.turnSecs + 's turn clock</li>' : '') + '<li>' + st.auctionSecs + 's bidding clock</li></ul></div></div></div>';
-    h += '<a class="link" href="#" data-a="leave" style="display:block;text-align:center;margin:18px 0 8px;color:#9ccbb1;font-size:14px">Leave this room</a>';
+    var h = bar(0), c = colorOf(me.id), short = S.players.length < S.minPlayers;
+    if (me.isCaptain) h += '<button class="btn gold big' + (short ? '' : ' glow') + '" data-key="startBtn" data-a="start" style="margin:0 0 20px"' + (short ? ' disabled' : '') + '>' + (short ? 'Waiting for ' + S.minPlayers + ' players' : 'Start the game') + '</button>';
+    h += '<button class="card pieceBtn" data-key="piece" data-a="set" data-v="piece" style="--c1:' + c[0] + ';--c2:' + c[1] + '"><i>' + F.pieceHtml(me) + '</i><span><b>' + esc(me.name) + '</b>Your piece and color</span><em>Change</em></button>';
+    h += '<div class="card" data-key="players"><h3><span>PLAYERS</span><small>' + S.players.length + ' of ' + S.maxPlayers + '</small></h3><div class="seats">' + S.players.map(function (p) {
+      var tag = p.bot ? LEVELS[(p.level || 3) - 1] + ' bot' : p.id === S.captain ? 'Captain' : '';
+      return '<div class="seat' + (p.on ? '' : ' off') + '" data-key="s' + p.id + '" style="--c:' + colorOf(p.id)[0] + '"><i>' + F.pieceHtml(p) + '</i><b>' + esc(p.name) + (tag ? '<small>' + tag + '</small>' : '') + '</b></div>';
+    }).join('') + '</div>' + (me.isCaptain ? '' : '<p class="note" style="margin-top:14px">' + esc(pname(S.captain)) + ' (or the TV) starts the game.</p>') + '</div>';
+    h += tilesHtml();
+    h += '<div class="card" data-key="share"><h3><span>BRING A FRIEND</span></h3><div class="share"><img src="/qr.svg?u=' + encodeURIComponent(joinUrl()) + '" alt="QR code to join"><div><div class="code">' + esc(S.code) + '</div><p>Scan this, or go to ' + esc(location.host) + ' and type the code.</p><button class="btn sm" data-a="share">Share the link</button></div></div></div>';
     F.morph($('#lobby'), h);
+  }
+  function joinUrl() { return location.origin + '/?code=' + S.code; }
+
+  /* ---- tonight's game: tiles that open a sheet each (the captain's phone sets it, or the TV) ---- */
+  var LEVELS = ['Rookie', 'Easy', 'Normal', 'Hard', 'Expert'], setWrap = null, setKind = '';
+  function labelOf(list, id) { var x = list.filter(function (t) { return t.id === id; })[0]; return x ? x.name : ''; }
+  function tilesHtml() {
+    var st = S.settings, bots = S.players.filter(function (p) { return p.bot; }).length;
+    function tile(k, label, val, wide) { return (me.isCaptain ? '<button data-a="set" data-v="' + k + '"' : '<div') + ' class="tile' + (wide ? ' w' : '') + '" data-key="tl' + k + '"><small>' + label + '</small><b>' + esc(val) + '</b>' + (me.isCaptain ? '</button>' : '</div>'); }
+    return '<div class="card" data-key="tiles"><h3><span>TONIGHT’S GAME</span>' + (me.isCaptain ? '<small>Tap to change</small>' : '') + '</h3><div class="tiles">' +
+      tile('theme', 'BOARD', labelOf(S.themes, st.theme)) + tile('deck', 'CARDS', labelOf(S.decks, st.deck)) +
+      tile('ends', 'THE GAME ENDS', st.mode === 'timer' ? 'After ' + st.minutes + ' minutes, richest wins' : 'Last player standing', true) +
+      tile('turnSecs', 'TURN CLOCK', st.turnSecs ? st.turnSecs + ' seconds' : 'Off') + tile('auctionSecs', 'BIDDING CLOCK', st.auctionSecs + ' seconds') + tile('bots', 'BOTS', bots || 'None', true) + '</div></div>';
+  }
+  function setTo(o) { send(Object.assign({ t: 'h', a: 'settings' }, o)); }
+  function openSet(k) {
+    var st = S.settings, one = function (v) { var o = {}; o[k] = v; setTo(o); };
+    if (k === 'theme') return P.choose('Board', S.themes.map(function (t) { return { v: t.id, label: t.name }; }), st.theme, one, 'The same game with different street names. You can write your own on the TV: My boards.');
+    if (k === 'deck') return P.choose('Cards', S.decks.map(function (d) { return { v: d.id, label: d.name + (d.adult ? ' · 18+' : '') }; }), st.deck, one, 'What Chance and Community Chest say. They do the same things.');
+    if (k === 'turnSecs') return P.choose('Turn clock', S.turnChoices.map(function (v) { return { v: v, label: v ? v + ' seconds' : 'Off' }; }), st.turnSecs, one, 'How long to roll, buy or settle a debt before the game does it for you.');
+    if (k === 'auctionSecs') return P.choose('Bidding clock', S.auctionChoices.map(function (v) { return { v: v, label: v + ' seconds' }; }), st.auctionSecs, one, 'Every bid restarts it. The hammer falls when it runs out.');
+    setKind = k;
+    setWrap = P.sheet('', { ends: 'The game ends', bots: 'Bots', piece: 'Your piece' }[k]);
+    setWrap.addEventListener('click', setClick);
+    setWrap.addEventListener('submit', function (e) { e.preventDefault(); var v = Math.round(Number(setWrap.querySelector('input').value)); if (!(v >= 5 && v <= 600)) return toast('Anything from 5 to 600 minutes.'); setTo({ mode: 'timer', minutes: v }); });
+    setWrap.addEventListener('change', function (e) { var i = e.target.closest('[data-lv]'); if (i) send({ t: 'h', a: 'botLevel', id: i.getAttribute('data-lv'), level: Number(i.value) }); });
+    paintSet();
+  }
+  function paintSet() {
+    if (!setWrap || !setWrap.isConnected) { setWrap = null; return; }
+    if (!me.isCaptain && setKind !== 'piece') { P.close(setWrap); setWrap = null; return; }
+    var st = S.settings, h = '';
+    if (setKind === 'piece') h = pieceHtml();
+    else if (setKind === 'ends') {
+      var on = function (yes) { return ' class="pt-b' + (yes ? ' on' : '') + '"'; };
+      h = '<div class="pt-lab">When the clock runs out, richest wins</div><div class="pt-grid">' + S.minuteChoices.map(function (v) { return '<button type="button"' + on(st.mode === 'timer' && st.minutes === v) + ' data-s="mins" data-v="' + v + '">' + v + ' minutes</button>'; }).join('') + '</div>' +
+        '<form class="minsForm"><input class="pt-in" type="number" inputmode="numeric" min="5" max="600" aria-label="Minutes" data-key="minsIn" placeholder="' + (st.mode === 'timer' ? st.minutes : 60) + ' minutes"><button class="pt-b sm">Set</button></form>' +
+        '<div class="pt-lab" style="margin-top:18px">Or play it out</div><button type="button"' + on(st.mode === 'last') + ' data-s="last">Last player standing</button>';
+    } else h = '<p>Bots fill out a small table. The slider is how well they play.</p>' + S.players.filter(function (p) { return p.bot; }).map(function (p) { var v = p.level || 3; return '<div class="sbot" data-key="b' + p.id + '"><b>' + esc(p.piece + ' ' + p.name) + '<small>' + LEVELS[v - 1] + '</small></b><input type="range" min="1" max="5" step="1" value="' + v + '" data-lv="' + p.id + '" aria-label="How good ' + esc(p.name) + ' is"><button type="button" class="pt-b sm" data-s="unbot" data-v="' + p.id + '">Remove</button></div>'; }).join('') +
+      '<button type="button" class="pt-b hi" data-s="bot" style="margin-top:14px"' + (S.players.length >= S.maxPlayers ? ' disabled' : '') + '>Add a bot</button>';
+    F.morph(setWrap.querySelector('.pt-body'), h);
+  }
+  function setClick(e) {
+    var b = e.target.closest('[data-s]'); if (!b || b.disabled) return;
+    var a = b.getAttribute('data-s'), v = b.getAttribute('data-v');
+    if (a === 'mins') setTo({ mode: 'timer', minutes: Number(v) });
+    if (a === 'last') setTo({ mode: 'last' });
+    if (a === 'bot') send({ t: 'h', a: 'addBot' });
+    if (a === 'unbot') send({ t: 'h', a: 'removeBot', id: v });
+  }
+  function pieceHtml() {
+    var h = '<div class="pieces">' + S.pieces.map(function (pc) { var taken = S.players.filter(function (p) { return p.piece === pc && p.id !== me.id; })[0]; return '<button data-a="piece" data-p="' + esc(pc) + '" class="' + (me.piece === pc && !me.photo ? 'on' : '') + '"' + (taken ? ' disabled title="' + esc(taken.name) + '"' : '') + '>' + pc + '</button>'; }).join('') + '</div>';
+    h += '<div class="emojiIn"><input id="emojiIn" data-key="emojiIn" maxlength="8" placeholder="🙂" inputmode="text" value="' + esc(ui.piece) + '"><span>Or any emoji from your keyboard.</span><button class="btn gold" data-a="pieceCustom">Use it</button></div>';
+    h += '<div class="photoRow' + (me.photo ? ' on' : '') + '"><span class="ph">' + (me.photo ? '<img class="pc" src="' + esc(me.photo) + '" alt="">' : '📷') + '</span><span class="tx">' + (me.photo ? 'Your photo is your piece.' : 'Or a photo from your camera.') + '</span><button class="btn gold" data-a="photoPick">' + (me.photo ? 'Change' : 'Use a photo') + '</button>' + (me.photo ? '<button class="btn ghost" data-a="photoClear" aria-label="Remove the photo">✕</button>' : '') + '</div>';
+    return h + '<div class="pt-lab" style="margin-top:18px">Your color</div><div class="swatches">' + COLORS.map(function (c, n) { var taken = S.players.filter(function (p) { return p.color === n && p.id !== me.id; })[0]; return '<button data-a="color" data-n="' + n + '" class="' + (me.color === n ? 'on' : '') + '" style="--c1:' + c[0] + ';--c2:' + c[1] + '"' + (taken ? ' disabled title="' + esc(taken.name) + '"' : '') + '>' + (me.color === n ? F.pieceHtml(me) : (taken ? F.pieceHtml(taken) : '')) + '</button>'; }).join('') + '</div>';
   }
 
   /* ------------------------------------------------------------- play */
@@ -580,11 +728,10 @@
 
   function renderPlay(has) {
     var g = G(), c = colorOf(me.id);
-    var h = '<div class="top" style="--c1:' + c[0] + ';--c2:' + c[1] + '"><span class="tk">' + F.pieceHtml(me) + '</span><div class="nm">' + esc(me.name) + '<small>' + (me.bankrupt ? 'BANKRUPT' : esc(nameOfSpace(me.pos)) + (me.jail ? ' · IN JAIL' : '')) + '</small></div><div class="money"><span data-key="myCash" data-live>' + money(me.cash) + '</span><small>NET ' + money((g.players[me.id] || {}).net || 0) + '</small></div></div>';
+    var h = bar(1) + '<div class="top" data-key="top" style="--c1:' + c[0] + ';--c2:' + c[1] + '"><span class="tk">' + F.pieceHtml(me) + '</span><div class="nm">' + esc(me.name) + '<small>' + (me.bankrupt ? 'BANKRUPT' : esc(nameOfSpace(me.pos)) + (me.jail ? ' · IN JAIL' : '')) + '</small></div><div class="money"><span data-key="myCash" data-live>' + money(me.cash) + '</span><small>NET ' + money((g.players[me.id] || {}).net || 0) + '</small></div></div>';
     // The top card is always the same height, so the tabs and buttons below never move.
-    h += mainCard(has).replace('<div class="card', '<div class="card main');
+    h += mainCard(has).replace('<div class="card', S.phase === 'gameOver' ? '<div class="card' : '<div class="card main');
     h += tabs();
-    h += '<a class="link leaveLink" href="#" data-a="leave">' + (S.phase === 'gameOver' || me.bankrupt ? 'Leave this room' : 'Leave the game') + '</a>';
     F.morph($('#play'), h);
     F.countTo($('[data-key="myCash"]'), me.cash, 500);
     feel(has);
@@ -653,13 +800,13 @@
 
   function clockHtml() {
     var c = G().clock;
-    if (!c) return '';
+    if (!c || S.paused) return '';
     return '<div class="clock' + (c.left < 5000 ? ' hot' : '') + '"><i style="transform:scaleX(' + (c.left / c.len).toFixed(3) + ');transition:transform ' + (c.left / 1000).toFixed(1) + 's linear" data-live data-key="clk' + c.what + Math.round(c.len) + '"></i></div>';
   }
   var secTimer = null;
   function secsHtml() {
     var c = G().clock;
-    if (!c) return '';
+    if (!c || S.paused) { clearInterval(secTimer); return ''; }
     var end = Date.now() + c.left;
     clearInterval(secTimer);
     secTimer = setInterval(function () {
@@ -689,7 +836,7 @@
 
   function propsTab() {
     var g = G(), mine = myProps(), cards = me.cards ? (me.cards.chance ? 1 : 0) + (me.cards.chest ? 1 : 0) : 0;
-    var h = '<div class="card flat" data-key="propsTab"><h3 style="padding-top:10px"><span>MY PROPERTIES</span><small>' + (cards ? cards + ' JAIL CARD' + (cards > 1 ? 'S' : '') + ' · ' : '') + 'TAP ONE TO BUILD, SELL OR MORTGAGE</small></h3>';
+    var h = '<div class="card flat" data-key="propsTab"><h3 style="padding-top:10px"><span>MY PROPERTIES</span><small>' + (cards ? cards + ' jail card' + (cards > 1 ? 's' : '') + ' · ' : '') + 'Tap to build or mortgage</small></h3>';
     if (!mine.length) h += '<p class="empty">Nothing yet. Land on something and buy it.</p>';
     mine.forEach(function (i) {
       var pr = g.props[i];
@@ -704,7 +851,7 @@
     S.players.forEach(function (p) {
       var pl = g.players[p.id], c = colorOf(p.id);
       var chips = Object.keys(g.props).map(Number).filter(function (i) { return g.props[i].owner === p.id; }).sort(function (a, b) { return a - b; }).map(function (i) { return swatch(i, g.props[i].m ? 'm' : ''); }).join('');
-      h += '<div class="pr" style="--c1:' + c[0] + ';--c2:' + c[1] + '"><span class="tk">' + F.pieceHtml(p) + '</span><div class="nm">' + esc(p.name) + (p.bot ? ' <span class="tag" style="font:400 11px var(--display);letter-spacing:.14em;padding:3px 6px 1px;border-radius:999px;background:#2a8fd8">BOT</span>' : '') + (g.cur === p.id ? ' · UP' : '') + '<small>' + (pl.bankrupt ? 'Bankrupt' : esc(nameOfSpace(pl.pos)) + (pl.jail ? ' · in jail' : '') + (pl.cards ? ' · ' + pl.cards + ' jail card' + (pl.cards > 1 ? 's' : '') : '')) + '</small><div class="chips">' + chips + '</div></div><div class="cash">' + money(pl.cash) + '<small>NET ' + money(pl.net) + '</small></div></div>';
+      h += '<div class="pr" style="--c1:' + c[0] + ';--c2:' + c[1] + '"><span class="tk">' + F.pieceHtml(p) + '</span><div class="nm">' + esc(p.name) + (p.bot ? ' <span class="tag" style="font:800 11px var(--text);padding:2px 7px;border-radius:5px;background:var(--edge)">BOT</span>' : '') + (g.cur === p.id ? ' · UP' : '') + '<small>' + (pl.bankrupt ? 'Bankrupt' : esc(nameOfSpace(pl.pos)) + (pl.jail ? ' · in jail' : '') + (pl.cards ? ' · ' + pl.cards + ' jail card' + (pl.cards > 1 ? 's' : '') : '')) + '</small><div class="chips">' + chips + '</div></div><div class="cash">' + money(pl.cash) + '<small>NET ' + money(pl.net) + '</small></div></div>';
     });
     return h + '</div>';
   }
@@ -834,6 +981,7 @@
     if (me.awards && me.awards.length) h += '<div style="text-align:center;margin:6px 0 8px">' + me.awards.map(function (k) { var a = (g.awards || []).filter(function (x) { return x.key === k; })[0]; return a ? '<span class="award">' + esc(a.title) + '</span>' : ''; }).join('') + '</div>';
     h += '<div class="ranks">' + rk.map(function (r) { return '<div><span>' + r.place + '. ' + F.pieceHtml(player(r.id), true) + ' ' + esc(r.name) + '</span><b>' + (r.out ? 'bankrupt' : money(r.net)) + '</b></div>'; }).join('') + '</div>';
     if (me.stats) h += '<div class="stats" style="margin-top:12px"><div><b>' + money(me.stats.rent) + '</b>RENT TAKEN</div><div><b>' + money(me.stats.rentPaid) + '</b>RENT PAID</div><div><b>' + me.stats.bought + '</b>BOUGHT</div></div>';
+    h += '<button class="btn ghost" data-a="recap">How it went</button>';
     if (me.isCaptain) h += '<button class="btn gold" data-a="lobby">Play again</button>';
     else h += '<p class="note">' + esc(pname(S.captain)) + ' or the TV can start another game.</p>';
     return h + '</div>';
@@ -889,15 +1037,9 @@
       case 'pieceCustom': { var pc = ($('#emojiIn').value || '').trim(); if (!pc) { toast('Type an emoji first.'); break; } ui.piece = pc; send({ t: 'piece', piece: pc }); F.store.set('mon.piece', pc); break; }
       case 'start': send({ t: 'h', a: 'start' }); break;
       case 'lobby': send({ t: 'h', a: 'lobby' }); break;
-      case 'leave': {
-        var g = S.game, live = g && S.phase !== 'gameOver' && me.playing && !me.bankrupt, txt;
-        if (!g) txt = 'You can join again any time.';
-        else if (!live) txt = 'You can come back to watch with the same name.';
-        else if (me.debt && me.debt.to && me.debt.to !== 'bank' && me.debt.to !== 'each') txt = 'You’re out for good, and since you owe ' + pname(me.debt.to) + ', everything you have goes to them.';
-        else txt = 'You’re out for good. Your cash goes back to the bank and your properties go up for auction. Everyone else keeps playing.';
-        F.dialog({ title: live ? 'LEAVE THE GAME?' : 'LEAVE THIS ROOM?', text: txt, buttons: [{ label: 'Leave', kind: 'red', value: true }, { label: 'Stay', kind: 'ghost', value: false }] }).then(function (ok) { if (ok) { send({ t: 'leave' }); F.store.del('mon.me'); backToJoin(live ? 'You left the game.' : ''); } });
-        break;
-      }
+      case 'set': openSet(v); break;
+      case 'recap': recap(); break;
+      case 'share': if (navigator.share) navigator.share({ title: 'Friend Monopoly', url: joinUrl() }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(joinUrl()).then(function () { toast('Link copied.'); }, function () { toast(joinUrl()); }); else toast(joinUrl()); break;
       case 'tab': ui.tab = v; if (v !== 'chat') ui.chatWith = null; render([]); break;
       case 'roll': b.disabled = true; b.classList.add('spin'); sfx.shake(); buzzPhone(30); send({ t: 'roll' }); break;
       case 'payJail': send({ t: 'payJail' }); break;
@@ -967,6 +1109,6 @@
   document.addEventListener('input', function (e) { if (e.target.hasAttribute && e.target.hasAttribute('data-cash')) readCash(); if (e.target.id === 'emojiIn') ui.piece = e.target.value; });
 })();
 </script>
-<script>GNPhones({ key: 'mon', dock: '.view.on .top, .view.on .bar > :first-child' });</script>
+<script>GNPhones({ key: 'mon', dock: '.view.on .bar-l' });</script>
 </body>
 </html>

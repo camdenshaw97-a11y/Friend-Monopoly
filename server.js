@@ -19,11 +19,12 @@ const QRCode = require('qrcode');
 const Boards = require('./boards');
 const Cards = require('./cards');
 const Profiles = require('./profiles');
+const adminControls = require('./admin');
 
 const PORT = process.env.PORT || 3000;
 const PUB = __dirname;
 // Only the page files are ever handed to a browser.
-const PAGE_FILES = new Set(['index.html', 'tv.html', 'common.js', 'phones.js', 'boards.js', 'editor.js', 'style.css', 'anton.woff2']);
+const PAGE_FILES = new Set(['index.html', 'tv.html', 'common.js', 'phones.js', 'party.js', 'boards.js', 'editor.js', 'style.css', 'anton.woff2', 'outfit.woff2']);
 // Walkthrough videos get unlisted pages of their own (none yet). See Friend Jeopardy for how.
 const PROMOS = {};
 const MIME = {
@@ -35,7 +36,7 @@ const MIME = {
 // A fingerprint of the pages as they are right now, so a screen left open across an update reloads itself.
 const BUILD = (() => {
   const h = crypto.createHash('sha1');
-  for (const f of ['index.html', 'tv.html', 'common.js', 'phones.js', 'boards.js', 'editor.js', 'style.css']) {
+  for (const f of ['index.html', 'tv.html', 'common.js', 'phones.js', 'party.js', 'boards.js', 'editor.js', 'style.css']) {
     try { h.update(fs.readFileSync(path.join(PUB, f))); } catch (e) { /* missing file: nothing to add */ }
   }
   return h.digest('hex').slice(0, 12);
@@ -304,7 +305,10 @@ function newRoom() {
     fxSeq: 0,
     timer: null,          // the one action clock (see armTimer)
     endTimer: null,       // the game clock in a timed game
-    botTimer: null
+    botTimer: null,
+    paused: null,         // { at } while the game is paused: every clock is read as if it were still that moment
+    leader: null,         // the captain an admin picked, if any
+    blocked: []           // names an admin kicked for good
   };
   rooms.set(room.code, room);
   return room;
@@ -317,8 +321,12 @@ function fx(room, type, data) {
 
 const pname = (room, id) => { const p = room.players.get(id); return p ? p.name : '?'; };
 const seats = room => room.order.filter(id => room.players.has(id));
-// The first player runs the lobby from their phone too (Start, Play again). Settings live on the TV.
-const captainId = room => seats(room).find(id => !room.players.get(id).bot) || null;
+// The captain sets up the game from their phone too: the first player still here, or whoever an admin picked.
+const captainId = room => {
+  const ids = seats(room).filter(id => !room.players.get(id).bot && !(room.game && room.game.players[id] && room.game.players[id].left));
+  if (ids.includes(room.leader) && room.players.get(room.leader).connected) return room.leader;
+  return ids.find(id => room.players.get(id).connected) || ids[0] || null;
+};
 const themeOf = room => Boards.themeById(room.settings.theme, room.custom.boards);
 const spacesOf = room => room.game ? room.game.spaces : Boards.build(themeOf(room));
 
@@ -327,11 +335,12 @@ const spacesOf = room => room.game ? room.game.spaces : Boards.build(themeOf(roo
 function packRoom(room, lean, kind) {
   const data = {
     v: BACKUP_V, at: Date.now(), kind: kind || 'backup', code: room.code, adminToken: room.adminToken, phones: !!room.phones,
-    players: [...room.players.values()].map(p => ({ id: p.id, token: p.token, name: p.name, piece: p.piece, color: p.color, photo: lean ? null : p.photo || null, bot: !!p.bot, level: p.bot ? botLevel(p.level) : undefined, gnp: p.gnp || '' })),
+    players: [...room.players.values()].map(p => ({ id: p.id, token: p.token, name: p.name, piece: p.piece, color: p.color, photo: lean ? null : p.photo || null, bot: !!p.bot, level: p.bot ? botLevel(p.level) : undefined, admin: !!p.admin, gnp: p.gnp || '' })),
+    paused: room.paused, leader: room.leader, blocked: room.blocked,
     order: room.order, settings: room.settings, custom: room.custom, chats: lean ? {} : room.chats,
     game: room.game, fxSeq: room.fxSeq
   };
-  if (room.game) data.timeLeft = room.game.endsAt ? Math.max(0, room.game.endsAt - Date.now()) : null;
+  if (room.game) data.timeLeft = room.game.endsAt ? Math.max(0, room.game.endsAt - clockNow(room)) : null;
   const iv = crypto.randomBytes(12);
   const c = crypto.createCipheriv('aes-256-gcm', BACKUP_KEY, iv);
   const body = Buffer.concat([c.update(zlib.deflateRawSync(JSON.stringify(data))), c.final()]);
@@ -373,7 +382,7 @@ function saveInfo(room) {
     at: Date.now(), players: seats(room).map(id => pname(room, id)), theme: themeOf(room).name,
     phase: g ? g.phase : 'lobby', turns: g ? g.turnCount || 0 : 0,
     alive: g ? seats(room).filter(id => g.players[id] && !g.players[id].bankrupt).length : 0,
-    timeLeft: g && g.endsAt ? Math.max(0, g.endsAt - Date.now()) : null, mode: room.settings.mode
+    timeLeft: g && g.endsAt ? Math.max(0, g.endsAt - clockNow(room)) : null, mode: room.settings.mode
   };
 }
 
@@ -381,22 +390,24 @@ function hydrateRoom(d, code, opts) {
   const room = {
     code, adminToken: opts.adminToken, touched: Date.now(), displays: new Set(), players: new Map(),
     order: d.order || [], settings: Object.assign({}, DEFAULT_SETTINGS, d.settings),
-    custom: cleanCustom(d.custom), chats: d.chats && typeof d.chats === 'object' ? d.chats : {}, game: d.game, fx: [], fxSeq: (d.fxSeq || 0) + 50, timer: null, endTimer: null, botTimer: null
+    custom: cleanCustom(d.custom), chats: d.chats && typeof d.chats === 'object' ? d.chats : {}, game: d.game, fx: [], fxSeq: (d.fxSeq || 0) + 50, timer: null, endTimer: null, botTimer: null,
+    paused: d.game && !opts.freshTokens ? d.paused || null : null, leader: d.leader || null, blocked: d.blocked || []
   };
   room.phones = !!d.phones;
   const hold = Date.now() + SEAT_HOLD_MS;
   for (const p of d.players) {
     if (p.bot) room.players.set(p.id, { id: p.id, token: p.token, name: p.name, piece: p.piece, color: p.color, bot: true, level: botLevel(p.level), connected: true, ws: null, hold: 0, goneAt: 0 });
-    else room.players.set(p.id, { id: p.id, token: opts.freshTokens ? rid() : p.token, name: p.name, piece: p.piece, color: p.color, gnp: p.gnp || '', connected: false, ws: null, hold: opts.freshTokens ? 0 : hold, goneAt: Date.now(), waitingFor: true });
+    else room.players.set(p.id, { id: p.id, token: opts.freshTokens ? rid() : p.token, name: p.name, piece: p.piece, color: p.color, admin: !!p.admin && !opts.freshTokens, gnp: p.gnp || '', connected: false, ws: null, hold: opts.freshTokens ? 0 : hold, goneAt: Date.now(), waitingFor: true });
   }
   for (const p of room.players.values()) if (!Number.isInteger(p.color)) p.color = freeColor(room);
   for (const x of d.players) { const p = room.players.get(x.id); if (p) setPhoto(p, cleanPhoto(x.photo)); }
   const g = room.game;
   if (g) {
     g.spaces = Boards.build(Boards.themeById(g.theme, room.custom.boards));
-    if (g.endsAt && d.timeLeft != null) g.endsAt = Date.now() + d.timeLeft + RESTORE_GRACE_MS;
-    if (g.clock) {
-      // The clock stood still while the server was away: give it back its time, plus a moment to reconnect.
+    // A paused game's clocks are already standing still; the rest get back the time the server was away.
+    if (g.endsAt && d.timeLeft != null && !room.paused) g.endsAt = Date.now() + d.timeLeft + RESTORE_GRACE_MS;
+    if (g.clock && !room.paused) {
+      // Plus a moment to reconnect.
       const used = Math.max(0, Math.min(Number(opts.idle) || 0, 10 * 60 * 1000));
       g.clock.at = Date.now() + Math.max(0, g.clock.at - d.at - used) + RESTORE_GRACE_MS;
       if (opts.freshTokens) freshClock(room);
@@ -448,9 +459,12 @@ function clearTimer(room) {
   if (room.timer) { clearTimeout(room.timer); room.timer = null; }
 }
 
+// The time as this room sees it: a paused game stays at the moment it was paused.
+const clockNow = room => (room.paused ? room.paused.at : Date.now());
+
 function setClock(room, what, ms, show) {
   ms = Math.round(ms / SPEED);
-  room.game.clock = { what, at: Date.now() + ms, len: ms, show: !!show };
+  room.game.clock = { what, at: clockNow(room) + ms, len: ms, show: !!show };
   armTimer(room);
 }
 function stopClock(room) {
@@ -462,7 +476,7 @@ function stopClock(room) {
 function armTimer(room) {
   clearTimer(room);
   const g = room.game;
-  if (!g || !g.clock) return;
+  if (!g || !g.clock || room.paused) return;
   const c = g.clock;
   room.timer = setTimeout(() => {
     room.timer = null;
@@ -491,7 +505,7 @@ function onClock(room, what) {
 function armEndTimer(room) {
   if (room.endTimer) { clearTimeout(room.endTimer); room.endTimer = null; }
   const g = room.game;
-  if (!g || !g.endsAt || g.phase === 'gameOver') return;
+  if (!g || !g.endsAt || g.phase === 'gameOver' || room.paused) return;
   room.endTimer = setTimeout(() => {
     room.endTimer = null;
     if (room.game !== g || g.phase === 'gameOver') return;
@@ -535,6 +549,7 @@ function log(room, text, kind, data) {
 function startGame(room) {
   const ids = seats(room);
   if (ids.length < MIN_PLAYERS || ids.length > MAX_PLAYERS) return;
+  room.paused = null;
   const theme = themeOf(room);
   const deck = Cards.deckById(room.settings.deck);
   const players = {};
@@ -548,7 +563,9 @@ function startGame(room) {
     card: null, offer: null, auction: null, auctionQueue: [], debts: [], trades: [], tradeSeq: 0,
     next: null, landing: null, log: [], logSeq: 0, clock: null,
     endsAt: room.settings.mode === 'timer' ? Date.now() + room.settings.minutes * 60000 / SPEED : null,
-    outCount: 0, ranking: null, winner: null, why: null
+    outCount: 0, ranking: null, winner: null, why: null,
+    worth: [],                       // everyone's net worth, turn by turn, for the recap
+    moments: []                      // the big ones: sets completed, monster rents, bankruptcies
   };
   log(room, 'The game begins on the ' + theme.name + ' board. Everyone starts with ' + money(START_CASH) + '.', 'start');
   fx(room, 'start');
@@ -588,8 +605,22 @@ function startTurn(room, again) {
   const g = room.game, id = g.cur;
   g.phase = 'turn'; g.roll = { n: again && g.roll ? g.roll.n : 0 }; g.next = null; g.landing = null; g.offer = null; g.card = null;
   g.turnCount++;
+  if (!again) noteWorth(room);
   fx(room, 'turn', { pid: id, jail: P(g, id).jail, again: !!again });
   turnClock(room);
+}
+
+// The recap: what everyone is worth as each turn starts, and the moments worth retelling.
+const WORTH_MAX = 80, MOMENTS_MAX = 40, BIG_RENT = 200;
+function noteWorth(room) {
+  const g = room.game, by = {};
+  for (const id of g.order) by[id] = P(g, id).bankrupt ? 0 : netWorth(g, id);
+  g.worth = (g.worth || []).concat({ t: g.turnCount, by });
+  if (g.worth.length > WORTH_MAX) g.worth = g.worth.filter((_, i) => i % 2 === 0 || i === g.worth.length - 1);
+}
+function moment(room, kind, text) {
+  const g = room.game;
+  g.moments = (g.moments || []).concat({ t: g.turnCount, kind, text }).slice(-MOMENTS_MAX);
 }
 
 function nextTurn(room) {
@@ -669,6 +700,7 @@ function land(room) {
       if (opts.utilDice) { const d1 = die(), d2 = die(); dice = d1 + d2; fx(room, 'roll', { pid, d1, d2, dbl: false, util: true }); log(room, name + ' rolls ' + dice + ' for the utility.', 'roll'); }
       const rent = rentFor(g, sp.i, dice, opts);
       log(room, name + ' lands on ' + sp.name + ' and owes ' + pname(room, pr.owner) + ' ' + money(rent) + ' rent.', 'rent');
+      if (rent >= BIG_RENT) moment(room, 'rent', name + ' lands on ' + sp.name + ' and owes ' + pname(room, pr.owner) + ' ' + money(rent) + '.');
       fx(room, 'rent', { pid, to: pr.owner, amount: rent, space: sp.i });
       me.stats.rentPaid += rent;
       charge(room, pid, pr.owner, rent, 'rent for ' + sp.name);
@@ -1261,6 +1293,7 @@ function goBankrupt(room, pid, d, opts) {
     for (const which of ['chance', 'chest']) if (me.cards[which]) { me.cards[which] = false; const idx = deck[which].findIndex(c => c.k === 'jailfree'); if (idx >= 0) g.decks[which].push(idx); }
     log(room, name + (opts.left ? ' leaves the game.' : ' goes bankrupt to the bank.') + (mine.length ? ' Their ' + mine.length + ' properties go up for auction.' : ''), 'bankrupt');
   }
+  moment(room, 'bankrupt', name + (opts.left ? ' leaves the game.' : ' goes bankrupt' + (creditor ? ' to ' + pname(room, creditor) : '') + '.'));
   me.bankrupt = true; me.out = ++g.outCount; me.jail = false; if (opts.left) me.left = true;
   if (g.card && g.card.pid === pid) g.card = null;
   if (g.offer && g.offer.pid === pid) g.offer = null;
@@ -1314,6 +1347,7 @@ function endGame(room, why) {
   g.ranking = ranking(room);
   g.winner = g.ranking.length ? g.ranking[0].id : null;
   g.awards = awards(room);
+  noteWorth(room);
   log(room, why === 'time' ? "Time's up! " + pname(room, g.winner) + ' wins on net worth.' : pname(room, g.winner) + ' is the last one standing.', 'win');
   fx(room, 'win', { pid: g.winner, why });
   reportProfiles(room);
@@ -1364,7 +1398,7 @@ function actor(g) {
 
 function autoAct(room, force) {
   const g = room.game, id = actor(g);
-  if (!id) return false;
+  if (!id || room.paused) return false;
   const p = room.players.get(id);
   if (!p) return false;
   // Someone who hasn't come back since the game was picked up gets much longer before the game plays for them.
@@ -1385,6 +1419,7 @@ function noteSets(room, pid, before) {
   const g = room.game;
   for (const gr of fullSets(g, pid)) if (!before.includes(gr)) {
     log(room, pname(room, pid) + ' owns the whole ' + Boards.GROUPS[gr].name.toLowerCase() + ' set!', 'monopoly');
+    moment(room, 'monopoly', pname(room, pid) + ' completes the ' + Boards.GROUPS[gr].name.toLowerCase() + ' set.');
     fx(room, 'monopoly', { pid, group: gr });
   }
 }
@@ -1430,7 +1465,7 @@ const isBot = (room, id) => { const p = room.players.get(id); return !!(p && p.b
 // Something a bot should get round to?
 function botHasWork(room) {
   const g = room.game;
-  if (!g || g.phase === 'gameOver') return false;
+  if (!g || room.paused || g.phase === 'gameOver') return false;
   const a = actor(g);
   if (a && isBot(room, a)) return true;
   if (g.phase === 'auction' && g.auction && alive(room, g).some(id => isBot(room, id) && !g.auction.passed.includes(id) && g.auction.bidder !== id)) return true;
@@ -1454,7 +1489,7 @@ const nerve = (id, salt) => (crypto.createHash('sha1').update(id + '|' + (salt |
 
 function botTick(room) {
   const g = room.game;
-  if (!g || g.phase === 'gameOver') return false;
+  if (!g || room.paused || g.phase === 'gameOver') return false;
   const a = actor(g);
   if (a && isBot(room, a)) {
     const p = room.players.get(a), me = P(g, a), st = styleOf(room, a);
@@ -1563,10 +1598,35 @@ function botLikesTrade(room, tr) {
   return get >= give * (st.trade + nerve(me, 'trade') * st.tradeVar) && P(g, me).cash - tr.get.cash >= 50;
 }
 
+/* ----------------------------------------------------------------- pause */
+
+// Stops the clocks where they are. On resume, everything timed moves along by however long the break was.
+function setPaused(room, on) {
+  const g = room.game;
+  if (!g || !!room.paused === on || (on && g.phase === 'gameOver')) return;
+  if (on) {
+    room.paused = { at: Date.now() };
+    clearTimer(room);
+    if (room.endTimer) { clearTimeout(room.endTimer); room.endTimer = null; }
+  } else {
+    const gap = Date.now() - room.paused.at;
+    if (g.clock) g.clock.at += gap;
+    if (g.endsAt) g.endsAt += gap;
+    for (const p of room.players.values()) if (p.goneAt) p.goneAt = Math.min(Date.now(), p.goneAt + gap);
+    room.paused = null;
+    armTimer(room); armEndTimer(room);
+  }
+  fx(room, on ? 'pause' : 'resume');
+}
+
 /* ----------------------------------------------------- lobby and TV actions */
+
+// What still works while the game is paused.
+const WHILE_PAUSED = new Set(['pause', 'kick', 'botLevel', 'lobby', 'endGame', 'addTime']);
 
 function adminAction(room, m) {
   const g = room.game;
+  if (room.paused && !WHILE_PAUSED.has(m.a)) return;
   switch (m.a) {
     case 'start': if (!g) startGame(room); return;
     case 'settings':
@@ -1593,17 +1653,18 @@ function adminAction(room, m) {
       if (x && x.bot) dropPlayer(room, x, true);
       return;
     }
+    case 'pause': setPaused(room, m.on !== false); return;
     case 'lobby':
-      if (g) { stopClock(room); if (room.endTimer) { clearTimeout(room.endTimer); room.endTimer = null; } room.game = null; fx(room, 'lobby'); }
+      if (g) { stopClock(room); if (room.endTimer) { clearTimeout(room.endTimer); room.endTimer = null; } room.game = null; room.paused = null; fx(room, 'lobby'); }
       return;
     case 'endGame':
-      if (g && g.phase !== 'gameOver') endGame(room, 'early');
+      if (g && g.phase !== 'gameOver') { setPaused(room, false); endGame(room, 'early'); }
       return;
     case 'addTime': {
       const mins = Number(m.minutes);
       if (!g || g.phase === 'gameOver' || !g.endsAt || !ADD_TIME_CHOICES.includes(mins)) return;
       g.endsAt += mins * 60000 / SPEED;
-      log(room, 'The TV adds ' + mins + ' minutes to the clock.', 'time');
+      log(room, mins + ' more minutes on the clock.', 'time');
       fx(room, 'time', { minutes: mins });
       armEndTimer(room);
       return;
@@ -1619,7 +1680,7 @@ function publicState(room) {
   const theme = themeOf(room);
   const s = {
     code: room.code, phones: !!room.phones,
-    phase: g ? g.phase : 'lobby',
+    phase: g ? g.phase : 'lobby', paused: !!(g && room.paused),
     players: seats(room).map(pl).filter(Boolean),
     captain: captainId(room),
     settings: room.settings,
@@ -1644,8 +1705,9 @@ function publicState(room) {
       offer: g.offer, auction: g.auction,
       debts: g.debts.map(d => ({ pid: d.pid, to: d.to, amount: d.amount, reason: d.reason })),
       trades: g.trades.map(t => ({ id: t.id, from: t.from, to: t.to, give: t.give, get: t.get, note: t.note })),
-      clock: g.clock && g.clock.show ? { what: g.clock.what, left: Math.max(0, g.clock.at - Date.now()), len: g.clock.len } : null,
-      timeLeft: g.endsAt ? Math.max(0, g.endsAt - Date.now()) : null,
+      clock: g.clock && g.clock.show ? { what: g.clock.what, left: Math.max(0, g.clock.at - clockNow(room)), len: g.clock.len } : null,
+      timeLeft: g.endsAt ? Math.max(0, g.endsAt - clockNow(room)) : null,
+      worth: g.phase === 'gameOver' ? g.worth || [] : null, moments: g.moments || [],
       log: g.log.slice(-40), ranking: g.ranking, winner: g.winner, why: g.why, awards: g.awards || null, actor: actor(g)
     };
   }
@@ -1658,6 +1720,7 @@ function stateFor(room, pub, p) {
   const playing = room.order.includes(p.id);
   s.me = { id: p.id, name: p.name, piece: p.piece, color: p.color, photo: p.photoV ? '/photo/' + room.code + '/' + p.id + '?v=' + p.photoV : null, isCaptain: pub.captain === p.id, playing };
   s.me.chats = chatsFor(room, p.id);
+  s.adm = Admin.view(room, p);
   if (g && playing && g.players[p.id]) {
     const me = g.players[p.id];
     s.me.cash = me.cash; s.me.pos = me.pos; s.me.jail = me.jail; s.me.jailTurns = me.jailTurns; s.me.cards = me.cards; s.me.bankrupt = me.bankrupt;
@@ -1711,6 +1774,7 @@ function pushAll(room) {
 function dropPlayer(room, p, kicked) {
   const g = room.game;
   const i = room.order.indexOf(p.id);
+  if (kicked) { p.token = rid(); p.admin = false; }        // the phone's old key no longer opens this door
   if (g && g.players[p.id] && !g.players[p.id].bankrupt && g.phase !== 'gameOver') {
     // Leaving a running game is the same as going bankrupt: to whoever they owe right now, else
     // to the bank. If it's their move the game moves on; if not, the move in progress carries on.
@@ -1724,7 +1788,7 @@ function dropPlayer(room, p, kicked) {
     send(p.ws, { t: 'left', kicked: !!kicked });
     p.ws.room = null; p.ws.pid = null; p.ws = null;
   }
-  if (!seats(room).length && g) { stopClock(room); room.game = null; fx(room, 'lobby'); }
+  if (!seats(room).length && g) { stopClock(room); room.game = null; room.paused = null; fx(room, 'lobby'); }
 }
 
 function attach(ws, room, p) {
@@ -1809,6 +1873,7 @@ function onMessage(ws, m) {
     if (!room) return send(ws, { t: 'error', code: 'noroom', msg: "Can't find that room. Check the 4-letter code on the TV.", wait: justStarted() });
     const name = clean(m.name, 12).toUpperCase();
     if (!name) return send(ws, { t: 'error', msg: 'Enter your name.' });
+    if (Admin.blocks(room, name)) return send(ws, { t: 'error', msg: 'You can’t join this game.' });
     let p = [...room.players.values()].find(x => x.name === name);
     if (p) {
       if (p.connected) return send(ws, { t: 'error', msg: 'Someone is already playing as ' + name + '. Pick another name.' });
@@ -1857,9 +1922,12 @@ function onMessage(ws, m) {
 
   const p = room.players.get(ws.pid);
   if (!p) return;
+  if (Admin.handle(ws, room, p, m)) return;
   const g = room.game;
+  if (room.paused && !['pause', 'chat', 'leave', 'h'].includes(m.t)) return;
 
   switch (m.t) {
+    case 'pause': if (captainId(room) === p.id || p.admin) setPaused(room, m.on !== false); break;
     case 'piece': {
       if (g) break;
       const pc = cleanPiece(m.piece);
@@ -1886,9 +1954,9 @@ function onMessage(ws, m) {
       break;
     }
     case 'chat': chat(room, p, m); break;
-    case 'h':                                      // the captain's phone can start and restart
+    case 'h':                                      // the captain's phone sets up, starts and restarts
       if (captainId(room) !== p.id) break;
-      if (m.a === 'start' || (m.a === 'lobby' && g && g.phase === 'gameOver')) adminAction(room, m);
+      if (['start', 'settings', 'addBot', 'removeBot', 'botLevel'].includes(m.a) || (m.a === 'lobby' && g && g.phase === 'gameOver')) adminAction(room, m);
       break;
     case 'roll': doRoll(room, p); break;
     case 'payJail': payJail(room, p); break;
@@ -1927,6 +1995,55 @@ function onClose(ws) {
     pushAll(room);
   }
 }
+
+/* -------------------------------------------------------- admin controls */
+
+// The panel itself is in admin.js; this is what it can see and do in this game.
+const Admin = adminControls({
+  send, push: pushAll, steps: [-100, -20, 20, 100], maxName: 12, upper: true, hostWord: 'captain',
+  find: (room, id) => room.players.get(id),
+  players(room) {
+    const g = room.game, cap = captainId(room);
+    return seats(room).filter(id => !(g && g.players[id] && g.players[id].left)).map(id => {
+      const p = room.players.get(id), me = g && g.players[id];
+      return { id, name: p.name, on: p.connected, host: id === cap, noHost: !!p.bot, tag: p.piece + (p.bot ? ' · bot' : '') + (me && me.bankrupt ? ' · bankrupt' : me && me.jail ? ' · in jail' : '') };
+    });
+  },
+  remove: (room, p) => dropPlayer(room, p, true),
+  rename(room, p, name) {
+    p.name = name;
+    for (const r of (room.game && room.game.ranking) || []) if (r.id === p.id) r.name = name;
+  },
+  makeHost(room, p) { if (p.bot || !p.connected) return false; room.leader = p.id; },
+  scores(room) {
+    const g = room.game;
+    if (!g || g.phase === 'gameOver') return null;
+    return alive(room, g).map(id => ({ id, name: pname(room, id) + ' · cash', value: P(g, id).cash }));
+  },
+  addScore(room, id, d) { const me = P(room.game, id); me.cash = Math.max(0, me.cash + d); },
+  controls(room) {
+    const g = room.game, on = !room.paused, n = seats(room).length;
+    if (!g) return (n >= MIN_PLAYERS ? [{ a: 'start', label: 'Start the game' }] : []).concat(n < MAX_PLAYERS ? [{ a: 'addBot', label: 'Add a bot' }] : []);
+    const out = [], mid = g.phase !== 'gameOver', who = actor(g);
+    if (mid) out.push({ a: 'pause', label: on ? 'Pause' : 'Resume' });
+    if (on && who) out.push({ a: 'auto', label: { turn: 'Roll for ', buy: 'Pass for ', debt: 'Settle up for ' }[g.phase] + pname(room, who) });
+    if (on && g.phase === 'auction' && g.auction) out.push({ a: 'hammer', label: 'End the bidding now' });
+    if (mid && g.endsAt) out.push({ a: 'time', label: 'Add 10 minutes' });
+    if (on && mid) for (const id of alive(room, g)) if (P(g, id).jail) out.push({ a: 'free:' + id, label: 'Let ' + pname(room, id) + ' out of jail' });
+    if (mid) out.push({ a: 'finish', label: 'Call it: richest wins', ask: ['End the game here?', 'The game stops and everyone is ranked by what they’re worth right now.', 'End it'] });
+    out.push({ a: 'end', label: 'End the game for everyone', danger: true, ask: ['End this game?', 'Everyone goes back to the lobby and this game is gone.', 'End the game'] });
+    return out;
+  },
+  run(room, a) {
+    const g = room.game;
+    if (a === 'pause') setPaused(room, !room.paused);
+    else if (a === 'auto') { stopClock(room); autoAct(room, true); }
+    else if (a === 'hammer') { stopClock(room); auctionEnd(room); }
+    else if (a === 'time') adminAction(room, { a: 'addTime', minutes: 10 });
+    else if (a.startsWith('free:')) { const me = P(g, a.slice(5)); me.jail = false; me.jailTurns = 0; log(room, pname(room, a.slice(5)) + ' is let out of jail.', 'jail'); fx(room, 'free', { pid: a.slice(5) }); }
+    else adminAction(room, { a: { finish: 'endGame', end: 'lobby' }[a] || a });
+  }
+});
 
 /* ------------------------------------------------------------- websocket */
 
@@ -1972,4 +2089,4 @@ if (require.main === module) {
   process.on('SIGINT', stop);
 }
 
-module.exports = { server, rooms, packRoom, unpackRoom, restoreRoom, loadRoom, rentFor, netWorth, PIECES, pushAll, cleanPiece, cleanPhoto, _t: { move, charge, settle, land } };
+module.exports = { server, rooms, packRoom, unpackRoom, restoreRoom, loadRoom, rentFor, netWorth, PIECES, pushAll, cleanPiece, cleanPhoto, _t: { move, charge, settle, land, endGame } };
