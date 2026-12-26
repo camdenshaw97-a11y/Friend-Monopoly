@@ -5,8 +5,11 @@
 
   // Change this to rename the game everywhere.
   F.TITLE = 'FRIEND MONOPOLY';
+  // The mark: a title deed with a house on it. One copy of the drawing per screen (see the pages).
+  F.MARK = '<svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(-6 50 56)"><rect x="13" y="7" width="74" height="98" rx="7" fill="#03120c"/><rect x="18" y="12" width="64" height="88" rx="3" fill="#fffdf6"/><rect x="22" y="16" width="56" height="21" fill="#e8352b" stroke="#03120c" stroke-width="3"/><path d="M50 43 L73 62 V63 H27 V62 Z" fill="#1a8f45" stroke="#03120c" stroke-width="3" stroke-linejoin="round"/><rect x="33" y="63" width="34" height="24" fill="#2fbd5e" stroke="#03120c" stroke-width="3"/><rect x="45" y="71" width="10" height="16" fill="#ffcc33" stroke="#03120c" stroke-width="2.5"/><path d="M31 94 H69" stroke="#03120c" stroke-width="3" stroke-linecap="round"/></g></svg>';
+  F.WORDS = '<span class="words">FRIEND<i>MONOPOLY</i></span>';
   // Shown small on the start screens. Goes up with every change; CHANGELOG.md says what each one was.
-  F.VERSION = '1.12';
+  F.VERSION = '1.13';
 
   F.$ = function (sel, root) { return (root || document).querySelector(sel); };
   F.esc = function (s) {
@@ -248,6 +251,32 @@
     });
   };
 
+  /* ---- the recap: what everyone was worth, turn by turn ----
+     Lines in the players' own colors, each ending at its name. Drawn at w × h; k scales strokes and text. */
+  F.worthChart = function (s, w, h, k) {
+    var pts = s.game.worth || [], ids = s.game.order.filter(function (id) { return s.players.some(function (p) { return p.id === id; }); });
+    if (pts.length < 2) return '';
+    var L = 50 * k, R = 104 * k, T = 12 * k, B = 24 * k, max = 1;
+    pts.forEach(function (p) { ids.forEach(function (id) { max = Math.max(max, p.by[id] || 0); }); });
+    var step = [250, 500, 1000, 2000, 5000, 10000, 20000, 50000].filter(function (v) { return max / v <= 4; })[0] || 100000;
+    var top = Math.ceil(max / step) * step, t0 = pts[0].t, t1 = pts[pts.length - 1].t;
+    var X = function (t) { return L + (w - L - R) * (t1 > t0 ? (t - t0) / (t1 - t0) : 1); }, Y = function (v) { return h - B - (h - T - B) * v / top; };
+    var o = '<svg class="worth" viewBox="0 0 ' + w + ' ' + h + '" data-l="' + L + '" data-r="' + (w - R) + '" role="img" aria-label="Net worth by turn" font-family="Outfit, sans-serif" font-size="' + 12 * k + '" font-weight="600">';
+    for (var v = 0; v <= top; v += step) o += '<path d="M' + L + ' ' + Y(v) + ' H' + (w - R) + '" stroke="#ffffff" stroke-opacity="' + (v ? .13 : .4) + '" stroke-width="' + k + '"/><text x="' + (L - 8 * k) + '" y="' + (Y(v) + 4 * k) + '" text-anchor="end" fill="#a9d3bd">' + F.money(v) + '</text>';
+    o += '<text x="' + L + '" y="' + (h - 4 * k) + '" fill="#a9d3bd">Turn ' + t0 + '</text><text x="' + (w - R) + '" y="' + (h - 4 * k) + '" text-anchor="end" fill="#a9d3bd">Turn ' + t1 + '</text>';
+    var ends = ids.map(function (id) {
+      var i = s.players.findIndex(function (p) { return p.id === id; }), p = s.players[i], c = F.COLORS[(p.color != null ? p.color : i) % F.COLORS.length][0], last = pts[pts.length - 1].by[id] || 0;
+      o += '<path d="M' + pts.map(function (q) { return X(q.t).toFixed(1) + ' ' + Y(q.by[id] || 0).toFixed(1); }).join('L') + '" fill="none" stroke="' + c + '" stroke-width="' + 2.5 * k + '" stroke-linejoin="round"/><circle cx="' + X(t1) + '" cy="' + Y(last) + '" r="' + 5 * k + '" fill="' + c + '" stroke="#0f3d2a" stroke-width="' + 2 * k + '"/>';
+      return { y: Y(last), at: Y(last), p: p };
+    }).sort(function (a, b) { return a.y - b.y; });
+    // Names that would sit on top of each other are nudged apart, then back up off the bottom.
+    var gap = 15 * k, i;
+    for (i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + gap);
+    for (i = ends.length - 1; i >= 0; i--) ends[i].y = Math.min(ends[i].y, i === ends.length - 1 ? h - B : ends[i + 1].y - gap);
+    ends.forEach(function (e) { o += '<text x="' + (w - R + 11 * k) + '" y="' + (e.y + 4 * k) + '" fill="#fff" font-weight="700">' + (e.p.photo ? '' : F.esc(e.p.piece) + ' ') + F.esc(e.p.name.length > 9 ? e.p.name.slice(0, 8) + '…' : e.p.name) + '</text>'; });
+    return o + '<path class="at" d="" stroke="#fff" stroke-width="' + k + '" stroke-dasharray="' + 3 * k + ' ' + 3 * k + '"/></svg>';
+  };
+
   /* ---- dialogs styled like the game (instead of the browser's own) ----
      F.dialog({ title, text, buttons: [{ label, kind, value }], input: { placeholder, value, maxlength } })
      resolves with the button's value (and, with an input, { value, text }). */
@@ -419,7 +448,7 @@
 (function () {
   'use strict';
   var HUB = 'https://friendgamenight.onrender.com/';
-  var GN = { phone: 'top-left', tv: 'top-center', dock: '.view.on .top, .view.on .bar > :first-child', before: '', cls: '' };
+  var GN = { phone: 'top-left', tv: 'top-center', dock: '.view.on .bar-l', before: '', cls: '' };
   // phone/tv: top-left, top-center, top-right, bottom-left… for the loose button.
   // dock: selectors (comma = try in order) for a bar on the phone page to sit in; before: put it
   // in front of this child (else first); cls: the game's own small round button class.

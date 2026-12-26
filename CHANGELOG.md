@@ -6,6 +6,16 @@ glance which version a screen is running.
 
 Times are Pacific.
 
+## 1.13 · December 25, 2026
+
+- **A new look**, in step with the newer games. The lobby's join card is a title deed, every player's seat is a deed in their color, and the name wears the ribbon from the middle of the board. New lettering for the small text (Outfit), flatter panels, bigger numbers.
+- **Admin controls.** Menu, then Admin controls, then the PIN (`ADMIN_PIN` on the server). Pause, play a turn for someone, end the bidding, add 10 minutes, let someone out of jail, fix anyone's cash, make someone else captain, rename, kick, and block a name from coming back.
+- **Pause.** The captain, an admin or the TV can stop every clock, the game clock too. It picks up where it was, even after a server restart.
+- **The captain's phone sets up the game**: board, cards, how it ends, both clocks and the bots. The TV still can: click any tile.
+- **How it went.** The last screen charts everyone's net worth turn by turn, on the TV and on phones, with the big moments: sets completed, monster rents, bankruptcies.
+- Phones have a **How to play**, a menu, a QR code and a share button. The TV lobby shows the game in four steps, and player plates show what they still need to finish a set.
+- A kicked phone can no longer slip back in on its old key.
+
 ## 1.12 · December 19, 2026
 
 - **Phones only.** No TV needed any more. On the join screen, type your name and tap **No TV? Start a phones-only game**: that phone starts the room and joins it, and everyone else joins with its code as usual.

@@ -157,9 +157,9 @@ async function main() {
   check('a message reaches the other phone', await ben.until(s => s.me.chats && s.me.chats[id(ann)] && s.me.chats[id(ann)][0].text === 'sell me baltic later?'));
   await wait(40);
   check('and nobody else', !cal.state.me.chats[id(ann)] && !cal.state.me.chats[id(ben)] && !JSON.stringify(tv.state).includes('baltic later'));
-  ann.send({ t: 'h', a: 'settings', mode: 'last' });
+  ben.send({ t: 'h', a: 'settings', mode: 'last' });
   await wait(60);
-  check('a phone cannot change the setup', tv.state.settings.mode === 'timer');
+  check('only the captain’s phone can change the setup', tv.state.settings.mode === 'timer');
   tv.send({ t: 'h', a: 'settings', theme: 'sandiego', deck: 'latenight', mode: 'timer', minutes: 5, turnSecs: 30, auctionSecs: 10 });
   check('the TV sets up the game', await tv.until(s => s.settings.theme === 'sandiego' && s.settings.deck === 'latenight' && s.settings.minutes === 5 && s.settings.turnSecs === 30 && s.settings.auctionSecs === 10));
   check('the board names follow the theme', tv.state.names[39] === 'La Jolla' && tv.state.names[5] === 'Blue Line');
