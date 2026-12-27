@@ -4,6 +4,12 @@
   src: url('/anton.woff2') format('woff2');
   font-display: swap;
 }
+@font-face {
+  font-family: 'Outfit';
+  src: url('/outfit.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
 
 :root {
   --night: #0b2a1f;
@@ -16,9 +22,22 @@
   --gold-deep: #c98a06;
   --red: #e8352b;
   --display: 'Anton', 'Impact', 'Haettenschweiler', 'Arial Narrow Bold', sans-serif;
-  --text: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --text: 'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* panels: flat felt with a light edge, set in black */
+  --ink0: #03120c; --panel: #0f3d2a; --panel2: #17553b; --edge: #2f7d5a; --muted: #a9d3bd; --deed: #fffdf6;
+  --frame: inset 0 0 0 2px var(--edge), 0 0 0 3px var(--ink0), 0 5px 0 3px #0006;
+  --frame-hi: inset 0 0 0 3px var(--gold), 0 0 0 3px var(--ink0), 0 5px 0 3px #0006;
+  /* the shared menu, sheets and admin panel (party.js) */
+  --pt-ink: var(--ink0); --pt-bg: #0f3d2a; --pt-panel: #1d6547; --pt-edge: var(--edge); --pt-text: #fff; --pt-muted: var(--muted);
+  --pt-hi: var(--gold); --pt-hi-ink: #2a1800; --pt-bad: #d5231b; --pt-display: var(--display); --pt-font: var(--text); --pt-case: uppercase; --pt-r: 18px; --pt-br: 11px;
   --letter: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
+
+/* the name: FRIEND, then the ribbon from the middle of the board */
+.mark { flex: none; display: block; }
+.mark svg { display: block; width: 100%; height: auto; }
+.words { display: inline-flex; align-items: center; gap: .3em; font-family: var(--display); font-weight: 400; line-height: 1; letter-spacing: .04em; color: #fff; white-space: nowrap; }
+.words i { font-style: normal; padding: .2em .36em .1em; color: #fff; background: linear-gradient(#e8352b, #b3160e); box-shadow: inset 0 .07em 0 #ffffff55, inset 0 -.07em 0 #ffffff55, 0 0 0 .07em var(--ink0); }
 
 /* People who ask their device for less motion get the same game without the movement. */
 @media (prefers-reduced-motion: reduce) {
@@ -54,7 +73,7 @@
 .ed-btn:active:not(:disabled), .ed-btn[data-fx-press]:not(:disabled) { transform: scale(.94); filter: brightness(1.2); }
 .ed-btn.pri { background: var(--gold); color: #261a00; }
 .ed-btn.red { background: #7a1512; }
-.ed-btn.ghost { background: transparent; box-shadow: inset 0 0 0 2px #3d9a6f; }
+.ed-btn.ghost { background: transparent; box-shadow: inset 0 0 0 2px var(--edge); }
 .ed-btn:disabled { opacity: .45; }
 .ed-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
 .ed-q { background: #123d2b; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; gap: 10px; align-items: center; }
@@ -78,18 +97,18 @@
 .dlg-back.out { animation: dlgOut .18s ease-in forwards; pointer-events: none; }
 @keyframes dlgIn { from { opacity: 0; } }
 @keyframes dlgOut { to { opacity: 0; } }
-.dlg { width: min(420px, 100%); background: linear-gradient(#17553b, #0f3d2a); border-radius: 22px; padding: 22px 20px 18px; box-shadow: 0 0 0 4px var(--gold), 0 0 0 8px #04150e, 0 30px 60px #000c; color: #fff; font-family: var(--text); animation: dlgPop .28s cubic-bezier(.2, 1.3, .4, 1); text-align: center; }
+.dlg { width: min(420px, 100%); box-sizing: border-box; background: var(--panel); border-radius: 18px; padding: 24px 20px 20px; box-shadow: inset 0 0 0 2px var(--edge), 0 0 0 4px var(--ink0), 0 24px 50px #000a; color: #fff; font-family: var(--text); animation: dlgPop .28s cubic-bezier(.2, 1.3, .4, 1); text-align: center; }
 @keyframes dlgPop { from { transform: scale(.7); opacity: 0; } }
 .dlg h2 { margin: 0 0 8px; font: 400 30px/1.1 var(--display); letter-spacing: .05em; color: var(--gold); }
 .dlg p { margin: 0 0 6px; font-size: 16px; line-height: 1.45; color: #e3f3ea; }
 .dlg-in { width: 100%; box-sizing: border-box; margin: 12px 0 2px; font: 700 18px var(--text); color: #111; background: #fff; border: 0; border-radius: 12px; padding: 12px 14px; outline: none; }
 .dlg-in:focus { box-shadow: 0 0 0 3px var(--gold); }
 .dlg-row { display: flex; gap: 10px; margin-top: 16px; }
-.dlg-btn { flex: 1; border: 0; border-radius: 999px; padding: 13px 10px 10px; font: 400 22px var(--display); letter-spacing: .05em; color: #fff; background: #2a7d58; box-shadow: 0 5px 0 #11603a; cursor: pointer; transition: transform .08s, box-shadow .08s; }
-.dlg-btn:active, .dlg-btn[data-fx-press] { transform: translateY(4px); box-shadow: 0 1px 0 #11603a; }
-.dlg-btn.pri { color: #2a1800; background: linear-gradient(#ffe27a, #f2b01e); box-shadow: 0 5px 0 #8a5200; }
-.dlg-btn.red { background: linear-gradient(#ff6a60, #c41410); box-shadow: 0 5px 0 #5a0905; }
-.dlg-btn.ghost { background: transparent; box-shadow: inset 0 0 0 2px #3d9a6f; }
+.dlg-btn { flex: 1; border: 0; border-radius: 11px; padding: 14px 10px; font: 800 17px/1.2 var(--text); color: #fff; background: #2a7d58; box-shadow: 0 0 0 3px var(--ink0), 0 5px 0 3px var(--ink0); cursor: pointer; transition: transform .08s, box-shadow .08s; }
+.dlg-btn:active, .dlg-btn[data-fx-press] { transform: translateY(3px); box-shadow: 0 0 0 3px var(--ink0), 0 2px 0 3px var(--ink0); }
+.dlg-btn.pri { color: #2a1800; background: var(--gold); }
+.dlg-btn.red { background: #d5231b; }
+.dlg-btn.ghost { background: transparent; box-shadow: inset 0 0 0 2px var(--edge); }
 
 /* ------------------------------------------------------------ photo pieces */
 img.pc { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }

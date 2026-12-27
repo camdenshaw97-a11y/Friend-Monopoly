@@ -17,22 +17,19 @@
   @keyframes fadeIn { from { opacity: 0; } }
   @keyframes riseIn { from { opacity: 0; transform: translateY(30px); } }
   @keyframes popIn { from { opacity: 0; transform: scale(.6); } }
-  .box { background: linear-gradient(#17553b, #0f3d2a); border-radius: 22px; box-shadow: 0 0 0 4px #ffcc33, 0 0 0 9px #04150e, 0 24px 50px #000a, inset 0 2px 0 #ffffff22; }
-  .logo { display: inline-flex; align-items: center; gap: 30px; }
-  .logo .mk { width: 170px; height: 170px; filter: drop-shadow(0 10px 20px #000a); animation: logoBob 6s ease-in-out infinite; }
+  .box { background: var(--panel); border-radius: 18px; box-shadow: inset 0 0 0 3px var(--edge), 0 0 0 4px var(--ink0), 0 8px 0 4px #0006; }
+  .logo { display: flex; flex-direction: column; align-items: center; gap: 26px; }
+  .logo .mk { width: 210px; filter: drop-shadow(0 10px 0 #0005); animation: logoBob 6s ease-in-out infinite; }
   @keyframes logoBob { 50% { transform: translateY(-10px) rotate(-3deg); } }
-  .logo b { font: 400 150px/1 var(--display); letter-spacing: .04em; color: #fff; text-shadow: 0 6px 0 #c98a06, 0 10px 0 #6b3d00, 0 14px 30px #000c; -webkit-text-stroke: 3px #3a1700; paint-order: stroke fill; }
-  .logo.small .mk { width: 72px; height: 72px; }
-  .logo.small { gap: 16px; }
-  .logo.small b { font-size: 64px; text-shadow: 0 3px 0 #c98a06, 0 5px 0 #6b3d00; -webkit-text-stroke: 2px #3a1700; }
-  .btn { font: 400 44px var(--display); letter-spacing: .04em; color: #2a1800; cursor: pointer; background: linear-gradient(#ffe27a, #f2b01e); border: 0; border-radius: 999px; padding: 22px 64px 18px; --d: #8a5200; box-shadow: 0 8px 0 var(--d), 0 20px 40px #0008; transition: transform .09s ease-out, box-shadow .12s ease-out, filter .2s, opacity .25s; }
+  .logo b { font-weight: 400; font-size: 132px; }
+  .btn { font: 400 40px/1.1 var(--display); letter-spacing: .05em; text-transform: uppercase; color: #2a1800; cursor: pointer; background: var(--gold); border: 0; border-radius: 16px; padding: 25px 50px 19px; box-shadow: 0 0 0 5px var(--ink0), 0 9px 0 5px var(--ink0); transition: transform .09s ease-out, box-shadow .12s ease-out, filter .2s, opacity .25s; }
   .btn:hover { filter: brightness(1.07); }
-  .btn:active, .btn[data-fx-press] { transform: translateY(6px); box-shadow: 0 2px 0 var(--d), 0 8px 16px #0008; }
-  .btn.alt { --d: #06301f; background: linear-gradient(#5ad39a, #2bbd6e); color: #06301f; }
+  .btn:active, .btn[data-fx-press] { transform: translateY(6px); box-shadow: 0 0 0 5px var(--ink0), 0 3px 0 5px var(--ink0); }
+  .btn.alt { background: #47d18a; color: #06301f; }
   .btn.busy { pointer-events: none; opacity: .75; animation: breathe 1.1s ease-in-out infinite; }
   .btn:disabled { opacity: .4; pointer-events: none; }
   @keyframes breathe { 50% { opacity: .5; } }
-  .chip { font: 700 22px var(--text); color: #e3f3ea; background: #0b2a1fcc; border: 2px solid #04150e; border-radius: 999px; padding: 10px 22px; cursor: pointer; transition: border-color .2s, color .2s, transform .1s ease-out, background .2s; }
+  .chip { font: 700 22px var(--text); color: #e3f3ea; background: var(--panel); border: 3px solid var(--edge); border-radius: 12px; padding: 10px 22px; cursor: pointer; transition: border-color .2s, color .2s, transform .1s ease-out, background .2s; }
   .chip:active, .chip[data-fx-press] { transform: scale(.94); }
   .chip:hover { border-color: var(--gold); color: #fff; }
   .chip.on { background: var(--gold); color: #2a1800; border-color: var(--gold); }
@@ -51,47 +48,70 @@
   #start .saves { width: 1100px; display: none; flex-direction: column; gap: 10px; }
   #start .saves.on { display: flex; }
   #start .saves h4 { margin: 0 0 4px; font: 400 30px var(--display); letter-spacing: .06em; color: var(--gold); text-align: center; }
-  #start .saves div { display: flex; align-items: center; gap: 18px; background: #0b2a1fcc; border-radius: 16px; padding: 12px 20px; font-size: 22px; color: #e3f3ea; box-shadow: 0 0 0 2px #04150e; }
+  #start .saves div { display: flex; align-items: center; gap: 18px; background: var(--panel); border-radius: 12px; padding: 12px 20px; font-size: 22px; color: #e3f3ea; box-shadow: inset 0 0 0 3px var(--edge), 0 0 0 3px var(--ink0); }
   #start .saves div b { font: 400 28px var(--display); letter-spacing: .04em; color: #fff; flex: none; max-width: 420px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #start .saves div span { color: #8fc4a9; white-space: nowrap; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
   /* ---- lobby ---- */
-  #lobby .head { position: absolute; left: 0; right: 0; top: 30px; text-align: center; }
-  #lobby .join { position: absolute; left: 60px; top: 170px; width: 620px; height: 860px; padding: 26px 36px; box-sizing: border-box; text-align: center; animation: riseIn .5s cubic-bezier(.2, .9, .3, 1) backwards; }
-  #lobby .join h3 { font: 400 44px var(--display); color: var(--gold); margin: 0 0 6px; letter-spacing: .04em; }
-  #lobby .join .qrbig { display: block; width: 330px; height: 330px; margin: 8px auto 14px; padding: 14px; box-sizing: border-box; background: #fff; border-radius: 14px; box-shadow: 0 0 0 5px #04150e, 0 14px 30px #0008; }
-  #lobby .join .or { font: 600 24px/1.3 var(--text); color: #e3f3ea; margin-bottom: 4px; }
-  #lobby .join .or b { color: #fff; }
-  #lobby .code { display: flex; gap: 12px; justify-content: center; margin: 14px 0 0; }
-  #lobby .code span { animation: tileIn .45s cubic-bezier(.3, 1.3, .5, 1) .3s backwards; width: 104px; height: 124px; display: flex; align-items: center; justify-content: center; font: 800 92px/1 var(--letter); color: #111; background: #fff; border-radius: 6px; box-shadow: 0 0 0 5px #04150e, 0 0 0 8px var(--gold), inset 0 -6px 0 #0001; }
+  #lobby .join { position: absolute; left: 60px; top: 56px; width: 500px; height: 868px; padding: 26px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; color: #111; background: var(--deed); border-radius: 14px; box-shadow: 0 0 0 5px var(--ink0), 0 12px 0 5px #0007; animation: riseIn .5s cubic-bezier(.2, .9, .3, 1) backwards; }
+  #lobby .join h3 { width: 100%; box-sizing: border-box; margin: 0; padding: 18px 0 10px; font: 400 58px/1.05 var(--display); letter-spacing: .04em; color: #fff; background: #d5231b; border: 4px solid #111; }
+  #lobby .join h3 small { display: block; font: 800 17px/1.2 var(--text); letter-spacing: .24em; margin-bottom: 6px; }
+  #lobby .join .qrbig { display: block; width: 392px; height: 392px; background: #fff; }
+  #lobby .join .or { font: 600 25px/1.35 var(--text); color: #55594e; max-width: 100%; overflow-wrap: anywhere; }
+  #lobby .join .or b { display: block; color: #111; font-weight: 800; }
+  #lobby .code { display: flex; width: 100%; border-top: 4px solid #111; padding-top: 18px; justify-content: center; gap: 12px; }
+  #lobby .code span { animation: tileIn .45s cubic-bezier(.3, 1.3, .5, 1) .3s backwards; width: 92px; height: 106px; display: flex; align-items: center; justify-content: center; padding-top: 8px; box-sizing: border-box; font: 400 84px/1 var(--display); color: #fff; background: #17553b; border-radius: 8px; box-shadow: 0 0 0 4px #111; }
   #lobby .code span:nth-child(2) { animation-delay: .38s; } #lobby .code span:nth-child(3) { animation-delay: .46s; } #lobby .code span:nth-child(4) { animation-delay: .54s; }
   @keyframes tileIn { from { opacity: 0; transform: rotateY(90deg); } }
-  #lobby .join .tip { margin-top: 26px; font-size: 22px; color: #cfe6d8; line-height: 1.4; }
-  #lobby .pods { position: absolute; left: 730px; top: 170px; width: 1130px; height: 290px; padding: 18px 30px; box-sizing: border-box; animation: riseIn .5s cubic-bezier(.2, .9, .3, 1) .08s backwards; overflow: hidden; }
-  #lobby .pods h4 { font: 400 40px/1.1 var(--display); margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; color: var(--gold); letter-spacing: .04em; }
+  #lobby .right { position: absolute; left: 626px; right: 60px; top: 50px; height: 878px; display: flex; flex-direction: column; gap: 24px; }
+  #lobby .hero { display: flex; align-items: center; gap: 30px; }
+  #lobby .hero .mark { width: 138px; }
+  #lobby .hero .words { font-size: 92px; }
+  #lobby .hero p { margin: 14px 0 0; font-size: 28px; font-weight: 500; color: var(--muted); }
+  #lobby .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  #lobby .steps div { display: flex; align-items: center; gap: 14px; padding: 14px 15px; border-radius: 12px; background: var(--panel); box-shadow: inset 0 0 0 3px var(--edge), 0 0 0 4px var(--ink0); font-weight: 700; font-size: 22px; line-height: 1.2; }
+  #lobby .steps b { flex: none; display: grid; place-items: center; width: 50px; height: 50px; padding-top: 4px; box-sizing: border-box; border-radius: 8px; background: var(--gold); box-shadow: 0 0 0 4px var(--ink0); color: #2a1800; font: 400 28px/1 var(--display); }
+  #lobby .pods { flex: 1; min-height: 0; padding: 20px 28px 26px; box-sizing: border-box; display: flex; flex-direction: column; }
+  #lobby .pods h4 { font: 400 40px/1.1 var(--display); margin: 0 0 16px; display: flex; align-items: center; justify-content: space-between; color: var(--gold); letter-spacing: .04em; }
   #lobby .pods h4 .bots { display: flex; gap: 8px; }
-  #lobby .pods li .tag { font: 400 14px/1 var(--display); letter-spacing: .14em; padding: 4px 8px 2px; border-radius: 999px; background: #2a8fd8; color: #fff; margin-left: 2px; }
-  #lobby .pods ul { margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 26px; }
-  #lobby .pods li { list-style: none; font: 700 28px var(--text); padding: 3px 18px 3px 6px; border-radius: 999px; background: #ffffff12; display: flex; gap: 14px; align-items: center; transition: opacity .3s; transform-origin: 0 50%; animation: nameIn .5s cubic-bezier(.3, 1.5, .5, 1) backwards; white-space: nowrap; overflow: hidden; }
-  @keyframes nameIn { from { opacity: 0; transform: translateX(-40px) scale(.7); } 60% { color: var(--gold); } }
-  #lobby .pods li i { width: 38px; height: 38px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 24px; font-style: normal; box-shadow: 0 0 0 3px #fff3; }
+  #lobby .pods ul { flex: 1; min-height: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; gap: 20px; }
+  /* every seat is a title deed in the player's color */
+  #lobby .pods li { list-style: none; position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 22px 14px 6px; border-radius: 6px; font: 400 33px/1 var(--display); letter-spacing: .03em; color: #111; background: linear-gradient(var(--c) 0 17px, #111 17px 20px, var(--deed) 20px); box-shadow: 0 0 0 4px var(--ink0), 0 7px 0 4px #0006; white-space: nowrap; overflow: hidden; transition: opacity .3s; animation: nameIn .5s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+  @keyframes nameIn { from { opacity: 0; transform: scale(.7); } }
+  #lobby .pods li i { flex: none; width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; font-size: 42px; font-style: normal; border-radius: 50%; }
   #lobby .pods li.off { opacity: .45; }
-  #lobby .pods li .lvl { margin-left: auto; flex: none; display: flex; align-items: center; gap: 8px; }
-  #lobby .pods li .lvl b { width: 70px; font: 400 15px/1 var(--display); letter-spacing: .12em; color: var(--gold); text-align: right; }
-  #lobby .pods li .lvl input { width: 100px; accent-color: var(--gold); cursor: pointer; }
-  #lobby .pods .none { color: #9ccbb1; font-size: 28px; justify-content: center; padding: 50px 18px 0; background: none; grid-column: 1 / -1; list-style: none; animation: none; }
-  #lobby .setup { position: absolute; left: 730px; top: 478px; width: 1130px; height: 540px; padding: 18px 34px 22px; box-sizing: border-box; animation: riseIn .5s cubic-bezier(.2, .9, .3, 1) .16s backwards; display: flex; flex-direction: column; gap: 9px; overflow: hidden; }
-  #lobby .setup h4 { font: 400 40px/1.1 var(--display); margin: 0 0 4px; text-align: center; color: var(--gold); letter-spacing: .04em; }
-  .opt { display: flex; align-items: center; gap: 12px; min-height: 52px; }
-  .opt > label { width: 180px; flex: none; font: 700 17px var(--text); letter-spacing: .1em; color: #9ccbb1; }
-  .opt .chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; flex: 1; min-width: 0; }
-  .opt .chip { font-size: 19px; padding: 7px 15px; }
-  .opt input { width: 84px; font: 800 22px var(--letter); text-align: center; color: #111; background: #fff; border: 0; border-radius: 10px; padding: 7px 8px; outline: none; }
-  .opt input:focus { box-shadow: 0 0 0 3px var(--gold); }
-  .opt small { font-size: 15px; color: #9ccbb1; line-height: 1.25; flex: none; width: 220px; text-align: left; }
-  #lobby .setup .go { margin-top: auto; display: flex; align-items: center; gap: 22px; padding-top: 6px; border-top: 1px solid #ffffff18; }
-  #lobby .setup .go .grow { flex: 1; min-width: 0; font-size: 21px; color: #cfe6d8; line-height: 1.35; }
-  #lobby .setup .go .btn { font-size: 38px; padding: 16px 48px 12px; flex: none; }
+  #lobby .pods li.none { background: none; border: 3px dashed #2f7d5acc; box-shadow: none; animation: none; }
+  #lobby .pods li > div { min-width: 0; }
+  #lobby .pods li > div > span:first-child { display: block; overflow: hidden; text-overflow: ellipsis; padding-top: 3px; }
+  #lobby .pods li .lvl { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+  #lobby .pods li .lvl b { font: 800 14px/1 var(--text); letter-spacing: 0; color: #55594e; }
+  #lobby .pods li .lvl input { width: 84px; accent-color: #17553b; cursor: pointer; }
+  #lobby .setup { display: flex; gap: 14px; }
+  #lobby .setup button { flex: 1 1 auto; text-align: left; padding: 12px 18px 13px; border: 3px solid var(--edge); border-radius: 12px; background: var(--panel2); font: 800 25px/1.15 var(--text); color: var(--gold); white-space: nowrap; cursor: pointer; transition: border-color .2s; }
+  #lobby .setup button:hover { border-color: var(--gold); }
+  #lobby .setup small { display: block; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  #lobby .foot { position: absolute; left: 60px; right: 60px; top: 958px; display: flex; align-items: center; gap: 20px; }
+  #lobby .foot .grow { flex: 1; font-size: 27px; font-weight: 600; color: #e3f3ea; }
+  #lobby .foot .btn { font-size: 36px; padding: 20px 44px 14px; }
+
+  /* one setting, its choices */
+  #choose { position: absolute; inset: 0; z-index: 46; display: none; align-items: center; justify-content: center; background: #03120cd9; }
+  #choose.on { display: flex; animation: fadeIn .2s; }
+  #choose .box { width: 760px; padding: 34px 40px 40px; box-sizing: border-box; }
+  #choose h3 { margin: 0; font: 400 50px/1.1 var(--display); letter-spacing: .04em; color: var(--gold); }
+  #choose p { margin: 6px 0 22px; font-size: 24px; line-height: 1.35; color: var(--muted); }
+  #choose .list { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  #choose .list button { padding: 18px 20px; border: 4px solid var(--edge); border-radius: 12px; background: var(--panel2); color: #fff; font: 800 27px/1.2 var(--text); cursor: pointer; }
+  #choose .list button.w { grid-column: 1 / -1; }
+  #choose .list button.on { border-color: var(--gold); color: var(--gold); }
+  #choose label { display: flex; align-items: center; gap: 14px; margin-top: 20px; font-size: 24px; font-weight: 600; color: var(--muted); }
+  #choose input { width: 120px; padding: 10px; border: 0; border-radius: 10px; background: #fff; color: #111; font: 800 27px var(--text); text-align: center; }
+
+  /* paused */
+  #pause { position: absolute; inset: 0; z-index: 20; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #03120cdd; text-align: center; }
+  #pause.on { display: flex; animation: fadeIn .25s; }
+  #pause b { font: 400 200px/1 var(--display); letter-spacing: .06em; color: var(--gold); text-shadow: 0 10px 0 var(--ink0); }
+  #pause span { font-size: 36px; font-weight: 600; color: #e3f3ea; }
 
   /* ---- game ---- */
   #boardWrap { position: absolute; left: 40px; top: 40px; width: 1000px; height: 1000px; }
@@ -148,11 +168,12 @@
   .tok.jailed::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; background: repeating-linear-gradient(90deg, #0008 0 4px, transparent 4px 10px); }
 
   /* the middle of the board: dice, what's happening */
-  #now { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); width: max-content; min-width: 560px; max-width: 700px; min-height: 92px; padding: 14px 24px 12px; box-sizing: border-box; text-align: center; background: #0b2a1fee; border-radius: 18px; box-shadow: 0 0 0 4px var(--gold), 0 14px 30px #000a; z-index: 3; }
+  #now { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); width: max-content; min-width: 560px; max-width: 700px; min-height: 92px; padding: 16px 24px 12px; box-sizing: border-box; text-align: center; background: var(--panel); border-radius: 14px; box-shadow: inset 0 0 0 3px var(--gold), 0 0 0 4px var(--ink0), 0 8px 0 4px #0005; z-index: 3; }
   #now b { display: block; font: 400 40px/1.05 var(--display); letter-spacing: .04em; color: var(--gold); white-space: nowrap; overflow: hidden; }
   #now span { display: block; font: 700 22px/1.3 var(--text); color: #fff; margin-top: 4px; max-width: 660px; }
-  #now.bad { box-shadow: 0 0 0 4px var(--red), 0 14px 30px #000a, 0 0 40px #e8352b88; } #now.bad b { color: #ff8a80; }
-  #now.good { box-shadow: 0 0 0 4px #47e08f, 0 14px 30px #000a, 0 0 40px #47e08f88; } #now.good b { color: #7dffb8; }
+  #now.bad { box-shadow: inset 0 0 0 3px var(--red), 0 0 0 4px var(--ink0), 0 8px 0 4px #0005; } #now.bad b { color: #ff8a80; }
+  #now.good { box-shadow: inset 0 0 0 3px #47e08f, 0 0 0 4px var(--ink0), 0 8px 0 4px #0005; } #now.good b { color: #7dffb8; }
+  #now.auc { padding-left: 70px; padding-right: 70px; }
   #now.new { animation: nowIn .35s cubic-bezier(.3, 1.4, .5, 1); }
   @keyframes nowIn { from { transform: translateX(-50%) scale(.9); opacity: .4; } }
   #nowClock { position: absolute; left: 0; bottom: 0; height: 6px; background: #fff; border-radius: 3px; transform-origin: left; width: 100%; display: none; }
@@ -202,29 +223,31 @@
   #cardBox .who { display: block; margin-top: 12px; font: 400 22px var(--display); letter-spacing: .08em; color: #666; }
 
   /* right column */
-  #side { position: absolute; left: 1080px; top: 40px; width: 800px; height: 900px; display: flex; flex-direction: column; gap: 16px; }
-  #topbar { height: 96px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; box-sizing: border-box; border-radius: 18px; background: #0b2a1fcc; box-shadow: 0 0 0 3px #04150e; }
-  #topbar .ti { font: 400 72px/1 var(--display); letter-spacing: .04em; color: #fff; text-shadow: 0 3px 0 #000; font-variant-numeric: tabular-nums; }
+  #side { position: absolute; left: 1086px; top: 36px; width: 790px; height: 906px; display: flex; flex-direction: column; gap: 22px; }
+  #topbar { height: 96px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; box-sizing: border-box; border-radius: 14px; background: var(--panel); box-shadow: inset 0 0 0 3px var(--edge), 0 0 0 4px var(--ink0), 0 8px 0 4px #0006; }
+  #topbar .ti { padding-top: 6px; font: 400 66px/1 var(--display); letter-spacing: .04em; color: #fff; font-variant-numeric: tabular-nums; }
   #topbar .ti.hot { color: #ff8a80; animation: breathe 1s ease-in-out infinite; }
   #topbar .lbl { font: 700 18px var(--text); letter-spacing: .14em; color: #9ccbb1; text-align: right; line-height: 1.35; }
   #topbar .lbl b { display: block; font: 400 30px var(--display); letter-spacing: .06em; color: var(--gold); }
-  #plates { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: none; }
-  .plate { position: relative; height: 150px; border-radius: 16px; background: #0b2a1fcc; box-shadow: 0 0 0 3px var(--c2), 0 10px 20px #0008; padding: 10px 14px 10px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; transition: transform .3s, box-shadow .3s, opacity .3s; overflow: hidden; }
-  #plates.one .plate { height: 150px; } #plates.tall .plate { height: 186px; }
+  #plates { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: none; }
+  .plate { position: relative; height: 146px; border-radius: 12px; background: var(--panel); box-shadow: inset 0 9px 0 var(--c1), 0 0 0 4px var(--ink0), 0 7px 0 4px #0006; padding: 19px 14px 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 5px; transition: transform .3s, box-shadow .3s, opacity .3s; overflow: hidden; }
+  #plates.one .plate { height: 146px; } #plates.tall .plate { height: 176px; }
   .plate .row { display: flex; align-items: center; gap: 10px; }
-  .plate .tk { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(var(--c1), var(--c2)); display: flex; align-items: center; justify-content: center; font-size: 23px; flex: none; box-shadow: 0 0 0 2px #fff6; }
+  .plate .tk { width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; font-size: 34px; flex: none; border-radius: 50%; }
   .plate .nm { flex: 1; min-width: 0; font: 400 30px/1 var(--display); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 3px; color: #fff; }
-  .plate .cash { font: 800 32px/1 var(--letter); color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .plate .sub { display: flex; justify-content: space-between; font: 700 14px var(--text); letter-spacing: .06em; color: #9ccbb1; }
+  .plate .cash { font: 400 36px/1 var(--display); letter-spacing: .02em; padding-top: 4px; color: var(--gold); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .plate .sub { display: flex; justify-content: space-between; font: 700 16px var(--text); color: var(--muted); }
   .plate .props { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; min-height: 22px; }
   .plate .props i { width: 22px; height: 20px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px #0b2a1f; position: relative; }
+  #plates.tall .plate .props { gap: 5px; margin-top: 6px; } #plates.tall .plate .props i { width: 27px; height: 26px; } #plates.tall .plate .props i small { font-size: 14px; bottom: 1px; }
+  .plate .props i.need { background: none; box-shadow: none; border: 2px dashed var(--c); box-sizing: border-box; opacity: .75; }
   .plate .props i.m { background-image: repeating-linear-gradient(45deg, #0b2a1f 0 3px, transparent 3px 6px) !important; opacity: .6; }
   .plate .props i small { position: absolute; left: 0; right: 0; bottom: -1px; text-align: center; font: 900 11px/1 var(--letter); color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
   .plate .props i.rail { background: #222; } .plate .props i.util { background: #8a8f99; }
-  .plate .badge { display: inline-block; font: 400 13px/1 var(--display); letter-spacing: .12em; padding: 4px 8px 2px; border-radius: 999px; background: #e07b10; color: #fff; vertical-align: 1px; }
+  .plate .badge { display: inline-block; font: 800 13px/1 var(--text); padding: 4px 7px; border-radius: 5px; background: #e07b10; color: #fff; vertical-align: 1px; }
   .plate .badge.card { background: #2a8fd8; }
-  .plate.up { transform: translateY(-4px) scale(1.03); box-shadow: 0 0 0 3px var(--c2), 0 0 0 7px #fff, 0 0 40px 4px #ffffff88; z-index: 2; }
-  .plate.up::before { content: "UP"; position: absolute; top: -2px; right: 14px; font: 400 15px/1 var(--display); letter-spacing: .16em; padding: 6px 12px 3px; border-radius: 0 0 10px 10px; background: var(--gold); color: #2a1800; }
+  .plate.up { transform: translateY(-3px); box-shadow: inset 0 9px 0 var(--c1), 0 0 0 4px var(--ink0), 0 0 0 9px #fff, 0 0 34px 6px #ffffff66; z-index: 2; }
+  .plate.up::before { content: "UP"; position: absolute; top: 0; left: 50%; transform: translateX(-50%); font: 400 15px/1 var(--display); letter-spacing: .12em; padding: 6px 11px 3px; border-radius: 0 0 8px 8px; background: #fff; color: #111; }
   .plate.owe::before { content: "OWES"; background: var(--red); color: #fff; }
   .plate.gone { opacity: .4; filter: grayscale(.8); }
   .plate.gone .cash::after { content: " BANKRUPT"; font: 400 16px var(--display); letter-spacing: .1em; color: #ff8a80; }
@@ -232,14 +255,14 @@
   .plate.off .nm { opacity: .55; }
   .plate.off .nm::after { content: " · away"; font: 700 14px var(--text); letter-spacing: .06em; color: #ff8a80; }
   .plate.hit { animation: plateHit .8s ease-out; }
-  @keyframes plateHit { 30% { box-shadow: 0 0 0 3px var(--c2), 0 0 0 9px #47e08f, 0 0 60px #47e08f; } }
+  @keyframes plateHit { 30% { box-shadow: inset 0 9px 0 var(--c1), 0 0 0 9px #47e08f, 0 0 60px #47e08f; } }
   .plate.lose { animation: plateLose .9s ease-out; }
-  @keyframes plateLose { 25%, 55% { box-shadow: 0 0 0 3px var(--c2), 0 0 0 9px var(--red), 0 0 60px var(--red); } }
+  @keyframes plateLose { 25%, 55% { box-shadow: inset 0 9px 0 var(--c1), 0 0 0 9px var(--red), 0 0 60px var(--red); } }
   .plate .delta { position: absolute; right: 16px; top: 64px; font: 400 42px/1 var(--display); color: #47e08f; text-shadow: 0 3px 0 #000; pointer-events: none; animation: deltaUp 1.4s ease-out forwards; white-space: nowrap; z-index: 3; }
   .plate .delta.neg { color: #ff6a60; }
   @keyframes deltaUp { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-70px); } }
-  #log { flex: 1; min-height: 0; border-radius: 18px; background: #0b2a1fcc; box-shadow: 0 0 0 3px #04150e; padding: 14px 22px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; overflow: hidden; position: relative; }
-  #log::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 60px; background: linear-gradient(#0b2a1f, transparent); z-index: 1; pointer-events: none; border-radius: 18px 18px 0 0; }
+  #log { flex: 1; min-height: 0; border-radius: 14px; background: var(--panel); box-shadow: inset 0 0 0 3px var(--edge), 0 0 0 4px var(--ink0), 0 8px 0 4px #0006; padding: 14px 24px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; overflow: hidden; position: relative; }
+  #log::before { content: ""; position: absolute; left: 3px; right: 3px; top: 3px; height: 60px; background: linear-gradient(var(--panel), transparent); z-index: 1; pointer-events: none; border-radius: 12px 12px 0 0; }
   #log div { flex: none; font: 600 20px/1.3 var(--text); color: #cfe6d8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: logIn .3s ease-out; }
   @keyframes logIn { from { opacity: 0; transform: translateY(8px); } }
   #log div:last-child { color: #fff; font-weight: 700; }
@@ -251,53 +274,59 @@
   #banner.out div { animation: bannerOut .22s ease-in forwards; }
   @keyframes bannerIn { from { transform: scale(.3) rotate(-4deg); opacity: 0; } }
   @keyframes bannerOut { to { transform: scale(.85) translateY(-30px); opacity: 0; } }
-  #banner div { font: 400 100px/1.05 var(--display); letter-spacing: .03em; padding: 30px 70px 24px; text-align: center; color: #2a1800; background: linear-gradient(#ffe27a, #f2b01e); border-radius: 26px; box-shadow: 0 0 0 6px #04150e, 0 0 0 10px #fff, 0 30px 80px #000c; animation: bannerIn .32s cubic-bezier(.2, 1.4, .4, 1); max-width: 1500px; }
+  #banner div { font: 400 92px/1.05 var(--display); letter-spacing: .03em; padding: 34px 66px 22px; text-align: center; color: #2a1800; background: var(--gold); border-radius: 20px; box-shadow: 0 0 0 7px var(--ink0), 0 0 0 13px #fff, 0 30px 80px #000c; animation: bannerIn .32s cubic-bezier(.2, 1.4, .4, 1); max-width: 1500px; }
   #banner div small { display: block; font-size: 42px; letter-spacing: .06em; margin-top: 6px; }
-  #banner.red div { background: linear-gradient(#2a2a2a, #000); color: #fff; box-shadow: 0 0 0 6px #04150e, 0 0 0 10px var(--red), 0 30px 80px #000c, 0 0 100px #e8352b99; }
-  #banner.green div { background: linear-gradient(#7dffb8, #2bbd6e); color: #06301f; }
+  #banner.red div { background: #111; color: #fff; box-shadow: 0 0 0 7px var(--ink0), 0 0 0 13px var(--red), 0 30px 80px #000c; }
+  #banner.green div { background: #47d18a; color: #06301f; }
   #winner { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(ellipse 90% 70% at 50% 30%, #1f6b4a 0%, #134a32 45%, #0b2a1f 80%, #04150e 100%); z-index: 15; text-align: center; }
   #winner.on { display: flex; animation: fadeIn .5s ease-out; }
-  #winner h2 { font: 400 56px var(--display); margin: 0; letter-spacing: .05em; animation: riseIn .5s ease-out .3s backwards; }
-  #winner h1 { font: 400 170px/1.05 var(--display); margin: 0; color: var(--gold); text-shadow: 0 4px 0 #c98a06, 0 8px 0 #6b3d00, 0 0 80px #ffcc3366; width: 1760px; white-space: nowrap; overflow: hidden; animation: winIn .8s cubic-bezier(.2, 1.4, .4, 1) .7s backwards; }
+  #winner h2 { font: 400 40px/1.1 var(--display); margin: 0; letter-spacing: .06em; animation: riseIn .5s ease-out .3s backwards; }
+  #winner h1 { font: 400 132px/1.1 var(--display); margin: 0; letter-spacing: .03em; color: var(--gold); text-shadow: 0 8px 0 var(--ink0); width: 1760px; white-space: nowrap; overflow: hidden; animation: winIn .8s cubic-bezier(.2, 1.4, .4, 1) .7s backwards; }
   @keyframes winIn { from { opacity: 0; transform: scale(.2) rotate(-6deg); } }
   #winScore { animation: riseIn .5s ease-out 1.5s backwards; }
-  #winAll { display: flex; flex-direction: column; gap: 8px; width: 820px; animation: riseIn .5s ease-out 1.9s backwards; }
-  #winAll div { display: flex; align-items: center; gap: 16px; font: 400 30px var(--display); letter-spacing: .04em; padding: 8px 20px 6px; border-radius: 999px; background: linear-gradient(var(--c1), var(--c2)); box-shadow: 0 0 0 3px #04150e; }
-  #winAll div .pl { width: 50px; text-align: left; color: #ffffffcc; }
-  #winAll div .nm { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #winAll div .nt { font-family: var(--letter); font-weight: 800; }
-  #winAll div .nt small { font: 700 16px var(--text); letter-spacing: .08em; opacity: .85; margin-left: 10px; }
-  #winAwards { display: flex; gap: 24px; justify-content: center; margin-top: 4px; }
+  #winMid { display: flex; gap: 36px; align-items: stretch; margin-top: 14px; animation: riseIn .5s ease-out 1.9s backwards; }
+  #winAll { display: flex; flex-direction: column; justify-content: center; gap: 13px; width: 700px; }
+  #winAll div { display: flex; align-items: center; gap: 14px; height: 52px; box-sizing: border-box; font: 400 28px/1 var(--display); letter-spacing: .04em; padding: 5px 20px 0 30px; border-radius: 8px; background: linear-gradient(90deg, var(--c1) 0 14px, var(--panel) 14px); box-shadow: 0 0 0 4px var(--ink0); }
+  #winAll div .pl { width: 36px; text-align: left; color: var(--muted); }
+  #winAll div .nm { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+  #winAll div .nt small { font: 700 16px var(--text); letter-spacing: 0; color: var(--muted); margin-left: 12px; }
+  #winAll.full { gap: 10px; } #winAll.full div { height: 44px; font-size: 25px; }
+  #winWorth { width: 920px; padding: 20px 24px 14px; box-sizing: border-box; text-align: left; }
+  #winWorth:empty { display: none; }
+  #winWorth small { display: block; margin-bottom: 8px; font: 800 18px var(--text); letter-spacing: .1em; color: var(--muted); }
+  #winWorth svg { display: block; width: 100%; }
+  #winAwards { display: flex; gap: 26px; justify-content: center; margin-top: 16px; }
   #winAwards:empty { display: none; }
-  #winAwards .aw { width: 380px; padding: 16px 22px 14px; box-sizing: border-box; border-radius: 20px; text-align: center; background: linear-gradient(#17553b, #0f3d2a); box-shadow: 0 0 0 4px #ffcc33, 0 0 0 8px #04150e, 0 16px 40px #000a; animation: awIn .6s cubic-bezier(.2, 1.4, .4, 1) 2.4s backwards; }
+  #winAwards .aw { width: 385px; padding: 15px 20px 14px; box-sizing: border-box; border-radius: 12px; text-align: center; background: var(--panel); box-shadow: inset 0 0 0 3px var(--gold), 0 0 0 4px var(--ink0), 0 7px 0 4px #0006; animation: awIn .6s cubic-bezier(.2, 1.4, .4, 1) 2.4s backwards; }
   #winAwards .aw:nth-child(2) { animation-delay: 2.75s; } #winAwards .aw:nth-child(3) { animation-delay: 3.1s; } #winAwards .aw:nth-child(4) { animation-delay: 3.45s; }
   @keyframes awIn { from { opacity: 0; transform: translateY(60px) scale(.7); } }
-  #winAwards small { display: block; font: 400 24px/1.1 var(--display); letter-spacing: .1em; color: var(--gold); }
-  #winAwards b { display: block; font: 400 50px/1.15 var(--display); letter-spacing: .03em; white-space: nowrap; overflow: hidden; padding-top: 4px; }
-  #winAwards i { display: block; margin-top: 3px; font: 700 19px/1.2 var(--text); font-style: normal; letter-spacing: .05em; color: #cfe6d8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #winner p { font-size: 30px; margin: 0; color: #e3f3ea; animation: fadeIn .6s ease-out 3.8s backwards; }
+  #winAwards small { display: block; font: 800 17px/1.1 var(--text); letter-spacing: .12em; color: var(--gold); }
+  #winAwards b { display: block; font: 400 40px/1.15 var(--display); letter-spacing: .03em; white-space: nowrap; overflow: hidden; padding-top: 6px; }
+  #winAwards i { display: block; margin-top: 2px; font: 600 19px/1.2 var(--text); font-style: normal; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #winner p { font-size: 27px; margin: 10px 0 0; color: #e3f3ea; animation: fadeIn .6s ease-out 3.8s backwards; }
   .confetti { position: absolute; top: -40px; width: 18px; height: 30px; animation: fall linear infinite; z-index: 16; pointer-events: none; border-radius: 3px; }
   .confetti.once { animation-iteration-count: 1; z-index: 22; }
   @keyframes fall { to { transform: translateY(1200px) rotate(720deg); } }
   #tools { position: absolute; right: 230px; bottom: 30px; width: 700px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; z-index: 30; opacity: 0; pointer-events: none; transition: opacity .25s; }
   #addTime { display: flex; gap: 8px; flex-basis: 100%; justify-content: flex-end; }
   #tools.show, #tools:focus-within { opacity: 1; pointer-events: auto; }
-  #tools .chip { font-size: 17px; padding: 7px 14px; }
+  #tools.low { right: 470px; bottom: 60px; }
+  #tools .chip { font-size: 18px; padding: 8px 14px; }
   #offline { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); background: #7a1512; color: #fff; font: 700 24px var(--text); padding: 8px 24px; border-radius: 999px; z-index: 40; display: none; }
   #offline.on { display: block; animation: fadeIn .3s; }
   #soundTip { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); background: #0b2a1f; color: #fff; font: 700 26px var(--text); padding: 10px 30px; border-radius: 999px; z-index: 40; display: none; box-shadow: 0 0 0 3px var(--gold), 0 10px 30px #000a; white-space: nowrap; }
   #soundTip.on { display: block; animation: fadeIn .3s; }
-  #btnQr { position: absolute; right: 40px; bottom: 34px; z-index: 31; font: 400 20px var(--display); letter-spacing: .1em; color: #2a1800; background: linear-gradient(#ffe27a, #f2b01e); border: 0; border-radius: 999px; padding: 10px 18px 8px; box-shadow: 0 4px 0 #8a5200, 0 10px 20px #0008; cursor: pointer; display: none; }
+  #btnQr { position: absolute; right: 44px; bottom: 34px; z-index: 31; font: 400 21px var(--display); letter-spacing: .08em; color: #2a1800; background: var(--gold); border: 0; border-radius: 10px; padding: 11px 18px 7px; box-shadow: 0 0 0 4px var(--ink0), 0 6px 0 4px var(--ink0); cursor: pointer; display: none; }
   #btnQr.on { display: block; }
   #qrBig { position: absolute; inset: 0; z-index: 45; display: none; align-items: center; justify-content: center; background: #04150ecc; cursor: pointer; }
   #qrBig.on { display: flex; animation: fadeIn .25s; }
-  #qrBig .in { text-align: center; padding: 40px 60px 34px; border-radius: 30px; background: linear-gradient(#17553b, #0f3d2a); box-shadow: 0 0 0 5px var(--gold), 0 0 0 10px #04150e, 0 40px 80px #000c; animation: popIn .35s cubic-bezier(.2, 1.3, .4, 1); }
+  #qrBig .in { text-align: center; padding: 40px 60px 34px; border-radius: 18px; background: var(--panel); box-shadow: inset 0 0 0 3px var(--edge), 0 0 0 4px var(--ink0), 0 8px 0 4px #0006; animation: popIn .35s cubic-bezier(.2, 1.3, .4, 1); }
   #qrBig h3 { margin: 0 0 14px; font: 400 48px var(--display); letter-spacing: .05em; color: var(--gold); }
   #qrBig img { display: block; width: 440px; height: 440px; padding: 18px; box-sizing: border-box; background: #fff; border-radius: 18px; margin: 0 auto 18px; box-shadow: 0 0 0 5px #04150e; }
   #qrBig .u { font: 600 28px var(--text); color: #e3f3ea; }
   #qrBig .u b { color: #fff; }
   #qrBig .code { display: flex; gap: 10px; justify-content: center; margin: 14px 0 10px; }
-  #qrBig .code span { width: 84px; height: 100px; display: flex; align-items: center; justify-content: center; font: 800 74px/1 var(--letter); color: #111; background: #fff; border-radius: 6px; box-shadow: 0 0 0 4px #04150e, 0 0 0 7px var(--gold); }
+  #qrBig .code span { width: 84px; height: 96px; display: flex; align-items: center; justify-content: center; padding-top: 7px; box-sizing: border-box; font: 400 74px/1 var(--display); color: #111; background: var(--deed); border-radius: 8px; box-shadow: 0 0 0 4px var(--ink0); }
   #qrBig p { margin: 8px 0 0; font-size: 22px; color: #9ccbb1; }
 </style>
 </head>
@@ -307,8 +336,8 @@
 
   <section class="screen on" id="start">
     <div class="mid">
-      <div class="logo"><div class="mk" data-logo></div><b data-title></b></div>
-      <p>Open this page on the computer plugged into your TV.<br>Everyone else joins from their phone.</p>
+      <div class="logo"><div class="mk mark" data-logo></div><b data-words></b></div>
+      <p>Buy it all. Bankrupt your friends. Stay friends.<br>Open this page on the computer plugged into your TV; everyone else joins from their phone.</p>
       <div class="row">
         <button class="btn" id="btnCreate">Start a new game</button>
         <button class="btn alt" id="btnResume" style="display:none"></button>
@@ -320,16 +349,19 @@
   </section>
 
   <section class="screen" id="lobby">
-    <div class="head"><div class="logo small"><div class="mk" data-logo></div><b data-title></b></div></div>
-    <div class="join box">
-      <h3>Scan to join</h3>
+    <div class="join">
+      <h3><small>TITLE DEED</small>SCAN TO JOIN</h3>
       <img class="qrbig" id="qr" alt="QR code to join">
-      <div class="or">or go to <b id="joinUrl"></b><br>and enter the room code</div>
+      <div class="or">or go to <b id="joinUrl"></b>and type the code</div>
       <div class="code" id="codeBig"></div>
-      <div class="tip">2 to 8 players, one phone each. Pick a piece or a photo on your phone.<br>The game is the banker: nobody has to count money.</div>
     </div>
-    <div class="pods box"><h4><span id="podHead">PLAYERS</span><span class="bots"><button class="chip sm" id="btnBot">+ Add a bot</button><button class="chip sm" id="btnUnbot" style="display:none">− Remove a bot</button></span></h4><ul id="podList"></ul></div>
-    <div class="setup box" id="setup"></div>
+    <div class="right">
+      <div class="hero"><span class="mark" data-logo></span><div><span data-words></span><p>Buy it all. Bankrupt your friends. Stay friends.</p></div></div>
+      <div class="steps"><div><b>1</b>Roll and move</div><div><b>2</b>Buy it, or bid for it</div><div><b>3</b>Finish a set and build</div><div><b>4</b>Collect the rent</div></div>
+      <div class="pods box"><h4><span id="podHead">PLAYERS</span><span class="bots"><button class="chip sm" id="btnBot">+ Add a bot</button><button class="chip sm" id="btnUnbot" style="display:none">− Remove a bot</button></span></h4><ul id="podList"></ul></div>
+      <div class="setup" id="setup"></div>
+    </div>
+    <div class="foot"><div class="grow" id="lobbyNote"></div><button class="btn" id="btnStart">Start the game</button></div>
   </section>
 
   <section class="screen" id="game">
@@ -341,7 +373,9 @@
     </div>
   </section>
 
-  <div id="winner"><h2 id="winSub"></h2><h1 id="winName"></h1><h2 id="winScore"></h2><div id="winAll"></div><div id="winAwards"></div><p id="winNext"></p></div>
+  <div id="pause"><b>PAUSED</b><span id="pauseBy"></span></div>
+  <div id="choose"><div class="box"></div></div>
+  <div id="winner"><h2 id="winSub"></h2><h1 id="winName"></h1><h2 id="winScore"></h2><div id="winMid"><div id="winAll"></div><div id="winWorth" class="box"></div></div><div id="winAwards"></div><p id="winNext"></p></div>
   <div id="banner"><div></div></div>
   <button id="btnQr">JOIN CODE</button>
   <div id="qrBig"><div class="in"><h3>SCAN TO GET BACK IN</h3><img id="qrBigImg" alt="QR code to join"><div class="u">or go to <b id="qrUrl"></b></div><div class="code" id="qrCode"></div><p>Join with the same name you had and your seat is waiting. Click anywhere to close.</p></div></div>
@@ -349,6 +383,7 @@
   <div id="soundTip">The game just updated itself. Click or press any key to turn the sound back on.</div>
   <div id="tools">
     <span id="addTime" style="display:none"></span>
+    <button class="chip" id="btnPause" style="display:none">Pause</button>
     <button class="chip" id="btnSave" style="display:none">Save game</button>
     <button class="chip" id="btnEnd" style="display:none">End game</button>
     <button class="chip" id="btnSound">Sound: on</button>
@@ -375,10 +410,10 @@
   var FRAME = new URLSearchParams(location.search).get('frame') || '';   // inside a phone: 'own' or 'view' (phones.js)
   var COLORS = F.COLORS;
   function colorOf(i) { var p = S && S.players ? S.players[i] : null; return COLORS[((p && p.color != null) ? p.color : (i < 0 ? 0 : i)) % COLORS.length]; }
-  var LOGO = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="92" rx="10" fill="#f3ead3" stroke="#0b2a1f" stroke-width="5"/><rect x="4" y="4" width="92" height="22" rx="10" fill="#e02b2b"/><rect x="4" y="18" width="92" height="8" fill="#e02b2b"/><rect x="22" y="40" width="56" height="44" rx="6" fill="#1f6b4a"/><path d="M50 36 L30 55 L70 55 Z" fill="#2fbd5e"/><rect x="42" y="60" width="16" height="24" rx="3" fill="#ffcc33"/><circle cx="83" cy="80" r="10" fill="#ffcc33" stroke="#0b2a1f" stroke-width="3"/><text x="83" y="85" font-family="Impact, Arial Narrow, sans-serif" font-size="15" text-anchor="middle" fill="#0b2a1f">$</text></svg>';
 
-  document.querySelectorAll('[data-title]').forEach(function (n) { n.textContent = F.TITLE; });
-  document.querySelectorAll('[data-logo]').forEach(function (n) { n.innerHTML = LOGO; });
+
+  document.querySelectorAll('[data-words]').forEach(function (n) { n.innerHTML = F.WORDS; });
+  document.querySelectorAll('[data-logo]').forEach(function (n) { n.innerHTML = F.MARK; });
   document.title = F.TITLE + ' — Game board';
   $('#ver').textContent = 'VERSION ' + F.VERSION;
 
@@ -393,10 +428,13 @@
     document.querySelectorAll('.screen').forEach(function (n) { n.classList.toggle('on', n.id === id); });
     $('#btnSave').style.display = id === 'game' ? '' : 'none';
     $('#btnEnd').style.display = id === 'game' && S && S.phase !== 'gameOver' ? '' : 'none';
+    $('#btnPause').style.display = $('#btnEnd').style.display;
+    $('#btnPause').textContent = S && S.paused ? 'Resume' : 'Pause';
     $('#btnQr').classList.toggle('on', id === 'game' && !!S);
     var timed = id === 'game' && S && S.game && S.game.mode === 'timer' && S.phase !== 'gameOver';
     $('#addTime').style.display = timed ? '' : 'none';
     if (timed && !$('#addTime').children.length) $('#addTime').innerHTML = S.addTimeChoices.map(function (m) { return '<button class="chip" data-add="' + m + '">+' + m + ' min</button>'; }).join('');
+    $('#tools').classList.toggle('low', id === 'lobby');
     if (id !== 'game') $('#qrBig').classList.remove('on');
   }
 
@@ -577,6 +615,9 @@
     fresh.forEach(function (e) { has[e.type] = e; });
     if (has.lobby) { $('#banner').classList.remove('on', 'out'); }
     if (has.restored) banner('WE’RE BACK!', 2600, null, 'RIGHT WHERE WE LEFT OFF');
+    $('#pause').classList.toggle('on', !!s.paused);
+    $('#pauseBy').textContent = s.captain ? nameOf(s.captain) + ' can carry on from their phone' : 'The clocks are stopped';
+    if (s.phase !== 'lobby') closeChoose();
     if (s.phase === 'lobby') { show('lobby'); hideWinner(); renderLobby(s); confetti(false); boardBuilt = false; return; }
     show('game');
     renderGame(s, fresh, has);
@@ -592,39 +633,62 @@
     $('#podHead').textContent = 'PLAYERS (' + s.players.length + ' OF ' + s.maxPlayers + ')';
     $('#btnBot').style.display = s.players.length < s.maxPlayers ? '' : 'none';
     $('#btnUnbot').style.display = s.players.some(function (p) { return p.bot; }) ? '' : 'none';
-    F.morph($('#podList'), s.players.length
-      ? s.players.map(function (p, i) { return '<li data-key="p' + p.id + '" class="' + (p.on ? '' : 'off') + '"><i style="background:' + colorOf(i)[0] + '">' + F.pieceHtml(p) + '</i>' + esc(p.name) + (p.bot ? '<span class="tag">BOT</span>' + botSlider(p) : '') + '</li>'; }).join('')
-      : '<li class="none">Nobody yet. Scan the code to join.</li>');
-    var st = s.settings;
-    var h = '<h4>SET UP THE GAME</h4>';
-    h += '<div class="opt"><label>BOARD</label><div class="chips">' + s.themes.map(function (t) { return '<button class="chip' + (st.theme === t.id ? ' on' : '') + '" data-a="theme" data-v="' + esc(t.id) + '" title="' + esc(t.blurb) + '">' + esc(t.name) + '</button>'; }).join('') + '<button class="chip sm" data-a="boards">My boards…</button></div></div>';
-    h += '<div class="opt"><label>CARDS</label><div class="chips">' + s.decks.map(function (d) { return '<button class="chip' + (st.deck === d.id ? ' on' : '') + '" data-a="deck" data-v="' + esc(d.id) + '" title="' + esc(d.blurb) + '">' + esc(d.name) + (d.adult ? ' · 18+' : '') + '</button>'; }).join('') + '</div></div>';
-    h += '<div class="opt"><label>THE GAME ENDS</label><div class="chips"><button class="chip' + (st.mode === 'timer' ? ' on' : '') + '" data-a="mode" data-v="timer">When the clock runs out</button><button class="chip' + (st.mode === 'last' ? ' on' : '') + '" data-a="mode" data-v="last">Last player standing</button></div></div>';
-    if (st.mode === 'timer') h += '<div class="opt"><label>TIME LIMIT</label><div class="chips">' + s.minuteChoices.map(function (v) { return '<button class="chip' + (st.minutes === v ? ' on' : '') + '" data-a="minutes" data-v="' + v + '">' + v + ' min</button>'; }).join('') + '<input id="minsIn" data-key="minsIn" type="number" min="5" max="600" value="' + st.minutes + '"></div><small>richest wins when it ends; the bankrupt are placed by who went out last</small></div>';
-    h += '<div class="opt"><label>TURN CLOCK</label><div class="chips">' + s.turnChoices.map(function (v) { return '<button class="chip' + (st.turnSecs === v ? ' on' : '') + '" data-a="turnSecs" data-v="' + v + '">' + (v ? v + 's' : 'Off') + '</button>'; }).join('') + '</div><small>to roll, buy or settle a debt before the game does it for you</small></div>';
-    h += '<div class="opt"><label>BIDDING CLOCK</label><div class="chips">' + s.auctionChoices.map(function (v) { return '<button class="chip' + (st.auctionSecs === v ? ' on' : '') + '" data-a="auctionSecs" data-v="' + v + '">' + v + 's</button>'; }).join('') + '</div><small>every bid restarts it; the hammer falls when it runs out</small></div>';
-    var n = s.players.length, ok = n >= s.minPlayers, cap = s.captain ? nameOf(s.captain) : null;
-    h += '<div class="go"><div class="grow">' + (ok ? 'Everyone in? Start here' + (cap ? ', or ' + esc(cap) + ' can from their phone' : '') + '.' : 'Waiting for at least ' + s.minPlayers + ' players. Short a few? Add a bot.') + '</div><button class="btn" data-a="start"' + (ok ? '' : ' disabled') + '>Start the game</button></div>';
-    F.morph($('#setup'), h);
+    var seats = s.players.map(function (p, i) { return '<li data-key="p' + p.id + '" class="' + (p.on ? '' : 'off') + '" style="--c:' + colorOf(i)[0] + '"><i>' + F.pieceHtml(p) + '</i><div><span>' + esc(p.name) + '</span>' + (p.bot ? botSlider(p) : '') + '</div></li>'; });
+    while (seats.length < 8) seats.push('<li class="none"></li>');
+    F.morph($('#podList'), seats.join(''));
+    var st = s.settings, pick = function (list, id) { var x = list.filter(function (t) { return t.id === id; })[0]; return x ? x.name : ''; };
+    var tile = function (a, label, val) { return '<button data-a="' + a + '" data-key="t' + a + '"><small>' + label + '</small>' + esc(val) + '</button>'; };
+    F.morph($('#setup'), tile('theme', 'Board', pick(s.themes, st.theme)) + tile('deck', 'Cards', pick(s.decks, st.deck)) + tile('ends', 'The game ends', st.mode === 'timer' ? st.minutes + ' minutes' : 'Last one standing') +
+      tile('turnSecs', 'Turn clock', st.turnSecs ? st.turnSecs + 's' : 'Off') + tile('auctionSecs', 'Bidding clock', st.auctionSecs + 's') + tile('boards', 'My boards', 'Edit…'));
+    var ok = s.players.length >= s.minPlayers, cap = s.captain ? nameOf(s.captain) : null;
+    $('#lobbyNote').textContent = ok ? 'Everyone in? Start here' + (cap ? ', or ' + cap + ' can from their phone' : '') + '.' : 'Two players and you can start. Short a few? Add a bot.';
+    $('#btnStart').disabled = !ok;
+    if (choosing) paintChoose();
   }
+  $('#btnStart').onclick = function () { sfx.unlock(); if (conn) conn.send({ t: 'h', a: 'start' }); };
   $('#setup').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-a]'); if (!b || !conn) return;
-    var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
-    if (a === 'start') { sfx.unlock(); conn.send({ t: 'h', a: 'start' }); }
-    else if (a === 'boards') F.openEditor({ onChange: function (c) { conn.send({ t: 'h', a: 'custom', custom: c }); } });
-    else if (a === 'minutes' || a === 'turnSecs' || a === 'auctionSecs') { var m = {}; m[a] = Number(v); conn.send(Object.assign({ t: 'h', a: 'settings' }, m)); }
-    else { var m2 = {}; m2[a] = v; conn.send(Object.assign({ t: 'h', a: 'settings' }, m2)); }
+    var a = b.getAttribute('data-a');
+    if (a === 'boards') F.openEditor({ onChange: function (c) { conn.send({ t: 'h', a: 'custom', custom: c }); } });
+    else { choosing = a; paintChoose(); $('#choose').classList.add('on'); }
   });
+
+  /* ---- one setting at a time: its choices, big enough to read from the couch ---- */
+  var choosing = null;
+  function choices(a) {
+    var s = S, st = s.settings, one = function (list, cur) { return list.map(function (c) { var m = {}; m[a] = c[0]; return { label: c[1], set: m, on: c[0] === cur }; }); };
+    if (a === 'theme') return ['Board', 'The same game with different street names.', one(s.themes.map(function (t) { return [t.id, t.name]; }), st.theme)];
+    if (a === 'deck') return ['Cards', 'What Chance and Community Chest say. They do the same things.', one(s.decks.map(function (d) { return [d.id, d.name + (d.adult ? ' · 18+' : '')]; }), st.deck)];
+    if (a === 'turnSecs') return ['Turn clock', 'How long to roll, buy or settle a debt before the game does it for you.', one(s.turnChoices.map(function (v) { return [v, v ? v + ' seconds' : 'Off']; }), st.turnSecs)];
+    if (a === 'auctionSecs') return ['Bidding clock', 'Every bid restarts it. The hammer falls when it runs out.', one(s.auctionChoices.map(function (v) { return [v, v + ' seconds']; }), st.auctionSecs)];
+    return ['The game ends', 'With a clock, the richest wins when it runs out.', s.minuteChoices.map(function (v) { return { label: v + ' minutes', set: { mode: 'timer', minutes: v }, on: st.mode === 'timer' && st.minutes === v }; }).concat({ label: 'Last player standing', set: { mode: 'last' }, on: st.mode === 'last', wide: true })];
+  }
+  function paintChoose() {
+    var c = choices(choosing);
+    F.morph($('#choose .box'), '<h3>' + esc(c[0]) + '</h3><p>' + esc(c[1]) + '</p><div class="list">' + c[2].map(function (x, i) { return '<button data-i="' + i + '" class="' + (x.on ? 'on' : '') + (x.wide ? ' w' : '') + '">' + esc(x.label) + '</button>'; }).join('') + '</div>' +
+      (choosing === 'ends' ? '<label>Or your own: <input id="minsIn" data-key="minsIn" type="number" min="5" max="600" value="' + S.settings.minutes + '"> minutes</label>' : ''));
+  }
+  function closeChoose() { choosing = null; $('#choose').classList.remove('on'); }
+  $('#choose').addEventListener('click', function (e) {
+    if (e.target === this) return closeChoose();
+    var b = e.target.closest('button[data-i]'); if (!b || !conn) return;
+    conn.send(Object.assign({ t: 'h', a: 'settings' }, choices(choosing)[2][Number(b.getAttribute('data-i'))].set));
+    closeChoose();
+  });
+  $('#choose').addEventListener('change', function (e) {
+    if (e.target.id !== 'minsIn' || !conn) return;
+    conn.send({ t: 'h', a: 'settings', mode: 'timer', minutes: Math.max(5, Math.min(600, Math.round(Number(e.target.value) || 60))) });
+    closeChoose();
+  });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') closeChoose(); });
+
   // Each bot's difficulty: a slider on its row, sent when let go.
-  var BOT_LEVELS = ['ROOKIE', 'EASY', 'NORMAL', 'HARD', 'EXPERT'];
+  var BOT_LEVELS = ['Rookie', 'Easy', 'Normal', 'Hard', 'Expert'];
   function botSlider(p) { var v = p.level || 3; return '<span class="lvl" data-key="lv" title="How good this bot is"><b>' + BOT_LEVELS[v - 1] + '</b><input type="range" min="1" max="5" step="1" value="' + v + '" data-bot="' + p.id + '" aria-label="' + esc(p.name) + ' difficulty"></span>'; }
   $('#podList').addEventListener('input', function (e) { var i = e.target.closest('input[data-bot]'); if (i) i.previousElementSibling.textContent = BOT_LEVELS[i.value - 1]; });
   $('#podList').addEventListener('change', function (e) { var i = e.target.closest('input[data-bot]'); if (i && conn) { conn.send({ t: 'h', a: 'botLevel', id: i.getAttribute('data-bot'), level: Number(i.value) }); i.blur(); } });
   $('#btnBot').onclick = function () { if (conn) conn.send({ t: 'h', a: 'addBot' }); };
   $('#btnUnbot').onclick = function () { if (conn) conn.send({ t: 'h', a: 'removeBot' }); };
-  $('#setup').addEventListener('change', function (e) {
-    if (e.target.id === 'minsIn' && conn) { var v = Math.max(5, Math.min(600, Math.round(Number(e.target.value) || 60))); conn.send({ t: 'h', a: 'settings', minutes: v }); }
-  });
 
   /* ---- the picture in the middle of each board ---- */
   function centerArt(kind) {
@@ -812,6 +876,7 @@
       case 'buy': title = names[g.offer.space] + ' · ' + money(B.LAYOUT[g.offer.space].price); sub = nameOf(g.offer.pid) + ' decides: buy it, or send it to auction'; break;
       case 'auction': {
         var a = g.auction;
+        kind = 'auc';
         title = 'AUCTION: ' + names[a.space];
         sub = a.bidder ? money(a.bid) + ' from ' + nameOf(a.bidder) : 'No bids yet. Anyone can bid from their phone.';
         break;
@@ -845,7 +910,7 @@
   function clockBar(bar, c, showSecs) {
     if (clockRaf) { clearInterval(clockRaf); clockRaf = null; }
     var secs = $('#nowSecs');
-    if (!c) { bar.classList.remove('on', 'hot'); secs.classList.remove('on', 'hot'); return; }
+    if (!c || S.paused) { bar.classList.remove('on', 'hot'); secs.classList.remove('on', 'hot'); return; }
     var end = performance.now() + c.left, len = c.len;
     if (Math.abs(end - goingEnd) > 400) { goingEnd = end; going = 0; }
     bar.classList.add('on');
@@ -871,6 +936,7 @@
 
   /* ------------------------------------------------------------ the side */
   var lastCash = {};
+  var B_GROUPS = Object.keys(B.GROUPS).filter(function (k) { return k !== 'rail' && k !== 'util'; });
   function renderSide(s, has) {
     var g = s.game, n = s.players.length;
     var pl = $('#plates');
@@ -881,9 +947,13 @@
       var props = Object.keys(g.props).map(Number).filter(function (k) { return g.props[k].owner === p.id; }).sort(function (a, b) { return a - b; }).map(function (k) {
         var sp = B.LAYOUT[k], pr = g.props[k], col = sp.g === 'rail' ? '' : sp.g === 'util' ? '' : B.GROUPS[sp.g].color;
         return '<i class="' + sp.t + (pr.m ? ' m' : '') + '" style="' + (col ? 'background:' + col : '') + '" title="' + esc(s.names[k]) + '">' + (pr.h === 5 ? '<small>H</small>' : pr.h ? '<small>' + pr.h + '</small>' : '') + '</i>';
+      }).join('') + B_GROUPS.map(function (gr) {        // what they still need for a set they've started
+        var mem = B.members(gr), need = mem.filter(function (k) { return !g.props[k] || g.props[k].owner !== p.id; });
+        if (me.bankrupt || !need.length || need.length === mem.length) return '';
+        return need.map(function () { return '<i class="need" style="--c:' + B.GROUPS[gr].color + '"></i>'; }).join('');
       }).join('');
       return '<div class="plate' + cls + '" data-key="pl' + p.id + '" style="--c1:' + c[0] + ';--c2:' + c[1] + '">' +
-        '<div class="row"><span class="tk">' + F.pieceHtml(p) + '</span><span class="nm">' + esc(p.name) + (p.bot ? ' <small style="font-size:14px;letter-spacing:.14em;color:#8fc4a9">BOT</small>' : '') + '</span><span class="cash" data-key="cash' + p.id + '" data-live>' + money(me.cash || 0) + '</span></div>' +
+        '<div class="row"><span class="tk">' + F.pieceHtml(p) + '</span><span class="nm">' + esc(p.name) + (p.bot ? ' <small style="font:700 15px var(--text);color:var(--muted)">bot</small>' : '') + '</span><span class="cash" data-key="cash' + p.id + '" data-live>' + money(me.cash || 0) + '</span></div>' +
         '<div class="sub"><span>' + esc(s.names[me.pos] || '') + (me.jail ? ' <span class="badge">IN JAIL</span>' : '') + (me.cards ? ' <span class="badge card">' + me.cards + ' JAIL CARD' + (me.cards > 1 ? 'S' : '') + '</span>' : '') + '</span><span>NET ' + money(me.net || 0) + '</span></div>' +
         '<div class="props">' + props + '</div></div>';
     }).join('');
@@ -914,6 +984,7 @@
     cdEnd = Date.now() + left;
     if (cdTimer) return;
     cdTimer = setInterval(function () {
+      if (S && S.paused) return;
       var l = Math.max(0, cdEnd - Date.now()), el = $('#timeLeft');
       el.textContent = F.clock(l);
       el.classList.toggle('hot', l < 60000 && l > 0);
@@ -1045,7 +1116,10 @@
     $('#winName').textContent = w ? w.name : 'NOBODY';
     F.fit($('#winName'));
     $('#winScore').textContent = w ? money(w.net) + ' NET WORTH' : '';
-    $('#winAll').innerHTML = rk.map(function (r) { var c = colorOf(idxOf(r.id)); return '<div style="--c1:' + c[0] + ';--c2:' + c[1] + '"><span class="pl">' + r.place + '.</span><span class="nm">' + pieceOf(r.id, true) + ' ' + esc(r.name) + '</span><span class="nt">' + (r.out ? (r.left ? 'LEFT' : 'BANKRUPT') : money(r.net)) + (r.out ? '<small>' + (r.out === 1 ? 'FIRST OUT' : 'OUT #' + r.out) + '</small>' : '<small>' + money(r.cash) + ' CASH</small>') + '</span></div>'; }).join('');
+    $('#winAll').innerHTML = rk.map(function (r) { var c = colorOf(idxOf(r.id)); return '<div style="--c1:' + c[0] + ';--c2:' + c[1] + '"><span class="pl">' + r.place + '.</span><span class="nm">' + pieceOf(r.id, true) + ' ' + esc(r.name) + '</span><span class="nt">' + (r.out ? (r.left ? 'LEFT' : 'BANKRUPT') : money(r.net)) + (r.out ? '<small>' + (r.out === 1 ? 'first out' : 'out #' + r.out) + '</small>' : '<small>' + money(r.cash) + ' cash</small>') + '</span></div>'; }).join('');
+    $('#winAll').className = rk.length > 6 ? 'full' : '';
+    var worth = F.worthChart(s, 872, 372, 1.45);
+    $('#winWorth').innerHTML = worth ? '<small>NET WORTH, TURN BY TURN</small>' + worth : '';
     $('#winAwards').innerHTML = (g.awards || []).map(function (a) { return '<div class="aw ' + a.key + '"><small>' + esc(a.title) + '</small><b>' + esc(a.name) + '</b><i>' + esc(a.note) + '</i></div>'; }).join('');
     document.querySelectorAll('#winAwards b').forEach(function (n) { F.fit(n); });
     $('#winNext').textContent = 'Play again from this computer, or ' + nameOf(s.captain) + ' can from their phone.';
@@ -1087,6 +1161,7 @@
       conn.send({ t: 'save', label: r.text });
     });
   };
+  $('#btnPause').onclick = function () { if (conn && S) conn.send({ t: 'h', a: 'pause', on: !S.paused }); };
   $('#btnEnd').onclick = function () {
     if (!conn || !S || !S.game) return;
     F.confirm('END THE GAME?', 'Whoever is richest wins, right now.', 'End it', true).then(function (ok) { if (ok && conn) conn.send({ t: 'h', a: 'endGame' }); });

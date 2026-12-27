@@ -100,6 +100,14 @@ Nothing is lost. The TV keeps a sealed copy of the game and hands it back when t
 returns; every screen says "Reconnecting…" for a moment (about a minute on a free host) and then
 carries on. Keep the TV page open: the copy lives in that browser.
 
+## Admin controls
+
+Any phone can open **≡**, then **Admin controls**, and unlock them with a PIN: pause, play a turn
+for someone, end an auction, add time, fix cash, rename or kick a player, make someone else captain,
+or end the game. Set the PIN as `ADMIN_PIN` on the server (on Render: Environment). It is never in
+the code, and with none set the panel stays locked. `admin.js` is the server half, `party.js` the
+phone half (menu, sheets, pause screen); both are the same file in every earlier game.
+
 ## Running it
 
 Needs Node.js 18 or newer.
