@@ -1,12 +1,12 @@
 {
   "name": "friend-monopoly",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "description": "A property-trading board game played from your phones: the board on the TV, every phone rolls, buys, builds and trades. The game is the banker.",
   "main": "server.js",
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node test/play.js && node test/admin.js"
+    "test": "node test/play.js && node test/admin.js && node test/ended.js"
   },
   "engines": {
     "node": ">=18"
