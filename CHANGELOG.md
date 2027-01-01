@@ -6,6 +6,12 @@ glance which version a screen is running.
 
 Times are Pacific.
 
+## 1.15 · January 1, 2027
+
+- Game Night's launcher can now end a game that was left running. With the admin PIN, its "Manage running
+  games" panel lists the rooms open here and ends any of them. Every TV and phone in an ended room shows
+  "This game was ended" and forgets it, so the room can't come back by itself. Saved games are kept.
+
 ## 1.14 · December 26, 2026
 
 - **A new look**, in step with the newer games. The lobby's join card is a title deed, every player's seat is a deed in their color, and the name wears the ribbon from the middle of the board. New lettering for the small text (Outfit), flatter panels, bigger numbers.
